@@ -292,7 +292,7 @@
       border-top: 1px solid var(--border);
       border-bottom: 1px solid #161d2b;
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(6, 1fr);
       gap: 4px;
       padding: 8px 6px;
       width: 100%;
@@ -301,9 +301,9 @@
       background: none;
       border: none;
       color: var(--muted);
-      font-size: 12.5px;
+      font-size: 11.5px;
       font-weight: 700;
-      padding: 12px 4px;
+      padding: 12px 2px;
       border-radius: 11px;
       cursor: pointer;
       width: 100%;
@@ -394,8 +394,8 @@
       </div>
     </section>
 
-    <!-- TAB 2: BOULDERS & WARMUP -->
-    <section id="tab-boulders" class="section">
+    <!-- TAB: WARM-UP -->
+    <section id="tab-warmup" class="section">
       <div class="card">
         <h2>
           <span>Warm-Up</span>
@@ -412,6 +412,10 @@
         </div>
       </div>
 
+    </section>
+
+    <!-- TAB 2: BOULDERS -->
+    <section id="tab-boulders" class="section">
       <div class="card">
         <h2>Log Boulder</h2>
         <div class="grid-4">
@@ -620,6 +624,7 @@
   <div class="nav-shell">
     <nav>
       <button class="active" onclick="switchTab('plan', this)">Plan</button>
+      <button onclick="switchTab('warmup', this)">Warm-Up</button>
       <button onclick="switchTab('boulders', this)">Boulders</button>
       <button onclick="switchTab('hangs', this)">Hangs</button>
       <button onclick="switchTab('strength', this)">Strength</button>
