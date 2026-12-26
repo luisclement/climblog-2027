@@ -1,10 +1,24 @@
 {
-  "name": "ClimbLog 2027",
-  "short_name": "ClimbLog",
+  "name": "LC-Coach ClimbLog",
+  "short_name": "LC-Coach",
   "description": "Mobile bouldering, density hang, and training session logger for the 2027 season.",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#0b0f17",
+  "background_color": "#000000",
   "theme_color": "#0b0f17",
-  "orientation": "portrait"
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
 }
