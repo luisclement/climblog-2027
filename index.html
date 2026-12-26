@@ -345,7 +345,11 @@
     </div>
     <div class="rest-bar">
       <div>
-        <div style="font-size:11px;color:var(--muted);font-weight:700;">REST SETTING</div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span style="font-size:11px;color:var(--muted);font-weight:700;">REST SETTING</span>
+          <button class="pill active" id="restTargetHangPill" style="margin:0;padding:2px 8px;font-size:10.5px;" onclick="setRestTarget('hang')">Hang</button>
+          <button class="pill" id="restTargetBoulderPill" style="margin:0;padding:2px 8px;font-size:10.5px;" onclick="setRestTarget('boulder')">Boulder</button>
+        </div>
         <div class="rest-time" id="restClock">03:00</div>
       </div>
       <div class="rest-btns">
@@ -457,6 +461,21 @@
         <button class="btn btn-primary" onclick="addBoulder()">+ Log Boulder</button>
       </div>
 
+      <div class="card" id="boulderRestCard">
+        <h2>
+          <span>Boulder Rest Timer</span>
+          <button class="btn-sm" onclick="setRestTarget('boulder')">Edit in Top Bar</button>
+        </h2>
+        <div class="hang-display" style="margin:6px 0 8px 0;padding:10px;">
+          <div class="hang-status" id="boulderRestStatus">READY (auto-starts on Log Boulder)</div>
+          <div class="hang-clock" id="boulderRestClock" style="font-size:34px;color:var(--green);">02:00</div>
+        </div>
+        <div class="grid-2">
+          <button class="btn btn-outline" style="margin-top:0;" onclick="startBoulderRestManual()">Start Boulder Rest</button>
+          <button class="btn btn-outline" style="margin-top:0;color:#fca5a5;border-color:#7f1d1d;" onclick="stopBoulderRest()">Stop</button>
+        </div>
+      </div>
+
       <div class="card">
         <h2>Session Boulders <span id="boulderCount" style="color:var(--muted);font-size:13px;">0</span></h2>
         <div id="boulderList"><div class="log-meta">No boulders logged yet.</div></div>
@@ -503,7 +522,7 @@
         </div>
 
         <div>
-          <label>Target Hang Duration (sec) — Rest uses top bar setting</label>
+          <label>Target Hang Duration (sec) — Auto-rest uses top bar Hang setting</label>
           <input type="number" id="hangDuration" value="25" min="5" max="60" />
         </div>
 
@@ -665,7 +684,11 @@
     let selectedCircuit = 'Blue';
     let sessionInterval = null;
     let warmupInterval = null;
-    let restTargetSec = 180; // Default 3:00 rest, set via top bar
+    let restTargetMode = 'hang'; // 'hang' | 'boulder'
+    let hangRestSec = 180;     // Default 3:00 for density hangs
+    let boulderRestSec = 120;  // Default 2:00 for boulders
+    let boulderRestInterval = null;
+    let boulderRestRemaining = 0;
     let hangInterval = null;
     let hangPhase = 'idle'; // 'idle' | 'prep' | 'hang' | 'rest' 
 
@@ -890,15 +913,71 @@
       save();
     }
 
+    function syncRestSettingUI() {
+      const val = restTargetMode === 'hang' ? hangRestSec : boulderRestSec;
+      document.getElementById('restClock').textContent = fmt(val);
+      document.getElementById('restTargetHangPill').classList.toggle('active', restTargetMode === 'hang');
+      document.getElementById('restTargetBoulderPill').classList.toggle('active', restTargetMode === 'boulder');
+      if (!boulderRestInterval) {
+        const bClock = document.getElementById('boulderRestClock');
+        if (bClock) bClock.textContent = fmt(boulderRestSec);
+      }
+    }
+
+    function setRestTarget(mode) {
+      restTargetMode = mode;
+      syncRestSettingUI();
+    }
+
     function addRest(sec) {
       unlockAudio();
-      restTargetSec += sec;
-      document.getElementById('restClock').textContent = fmt(restTargetSec);
+      if (restTargetMode === 'hang') hangRestSec += sec;
+      else boulderRestSec += sec;
+      syncRestSettingUI();
     }
 
     function clearRestSetting() {
-      restTargetSec = 0;
-      document.getElementById('restClock').textContent = '00:00';
+      if (restTargetMode === 'hang') hangRestSec = 0;
+      else boulderRestSec = 0;
+      syncRestSettingUI();
+    }
+
+    function stopBoulderRest() {
+      if (boulderRestInterval) {
+        clearInterval(boulderRestInterval);
+        boulderRestInterval = null;
+      }
+      boulderRestRemaining = 0;
+      const clock = document.getElementById('boulderRestClock');
+      const status = document.getElementById('boulderRestStatus');
+      if (clock) clock.textContent = fmt(boulderRestSec);
+      if (status) status.textContent = 'READY (auto-starts on Log Boulder)';
+    }
+
+    function startBoulderRest(sec) {
+      stopBoulderRest();
+      const dur = typeof sec === 'number' ? sec : boulderRestSec;
+      if (dur <= 0) return;
+      boulderRestRemaining = dur;
+      const clock = document.getElementById('boulderRestClock');
+      const status = document.getElementById('boulderRestStatus');
+      if (clock) clock.textContent = fmt(boulderRestRemaining);
+      if (status) status.textContent = 'RESTING BETWEEN BOULDERS...';
+      boulderRestInterval = setInterval(() => {
+        boulderRestRemaining--;
+        if (clock) clock.textContent = fmt(Math.max(0, boulderRestRemaining));
+        if (boulderRestRemaining <= 0) {
+          stopBoulderRest();
+          playStartCue();
+          toast('Boulder Rest Complete — Go!');
+        }
+      }, 1000);
+    }
+
+    function startBoulderRestManual() {
+      unlockAudio();
+      playClick();
+      startBoulderRest(boulderRestSec);
     }
 
     function selectCircuit(c, btn) {
@@ -927,6 +1006,7 @@
       };
       state.boulders.unshift(item);
       save();
+      startBoulderRest(boulderRestSec);
       toast(`Logged ${item.circuit} ${item.grade} (${item.status})`);
     }
 
@@ -976,9 +1056,9 @@
               // Hang finished -> play Pac-Man stop cue, log set, and auto-start rest on the big screen
               playStopCue();
               logHangManual();
-              if (restTargetSec > 0) {
+              if (hangRestSec > 0) {
                 hangPhase = 'rest';
-                t = restTargetSec;
+                t = hangRestSec;
                 status.textContent = 'RESTING (tap Start Hang Timer to skip)';
                 clock.style.color = 'var(--accent)';
                 clock.textContent = fmt(Math.ceil(t));
@@ -1117,6 +1197,8 @@ ${notes}`;
       document.getElementById('tab-' + name).classList.add('active');
       document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
+      if (name === 'hangs') setRestTarget('hang');
+      if (name === 'boulders') setRestTarget('boulder');
       if (name === 'export') document.getElementById('reportPreview').textContent = buildReport();
     }
 
@@ -1173,6 +1255,7 @@ ${notes}`;
       `).join('') : '<div class="log-meta">No strength sets logged yet.</div>';
 
       document.getElementById('reportPreview').textContent = buildReport();
+      syncRestSettingUI();
     }
 
     // Double-tap handler for #sessionClock (works reliably on iOS touch & desktop)
