@@ -39,10 +39,10 @@
       position: sticky;
       top: 0;
       z-index: 50;
-      background: rgba(11, 15, 23, 0.94);
+      background: rgba(11, 15, 23, 0.96);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
-      padding: 10px 14px;
+      padding: calc(12px + env(safe-area-inset-top)) 14px 10px 14px;
     }
     .top-row {
       display: flex;
@@ -315,7 +315,7 @@
 
     .toast {
       position: fixed;
-      top: 70px;
+      top: calc(70px + env(safe-area-inset-top));
       left: 50%;
       transform: translateX(-50%);
       background: #22c55e;
