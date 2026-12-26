@@ -336,7 +336,10 @@
   <header>
     <div class="top-row">
       <div class="brand">LC-Coach ClimbLog</div>
-      <div class="session-timer" id="sessionClock">00:00</div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <div class="session-timer" id="sessionClock">00:00</div>
+        <button class="btn-sm" onclick="resetSessionTime()" title="Reset training time to 00:00">Reset</button>
+      </div>
     </div>
     <div class="pill-row">
       <button class="pill warn" id="tapePill" onclick="toggleTape()">H-Tape Left PIPs: OFF</button>
@@ -682,18 +685,40 @@
       render();
     }
 
-    function beep(freq = 880, dur = 0.15) {
+    let sharedAudioCtx = null;
+    function unlockAudio() {
       try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.frequency.value = freq;
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + dur);
-        osc.stop(ctx.currentTime + dur);
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!sharedAudioCtx) sharedAudioCtx = new AudioCtx();
+        if (sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume();
       } catch (e) {}
+    }
+
+    function beep(freq = 880, dur = 0.15, vol = 0.35, delay = 0) {
+      try {
+        unlockAudio();
+        if (!sharedAudioCtx) return;
+        const now = sharedAudioCtx.currentTime + delay;
+        const osc = sharedAudioCtx.createOscillator();
+        const gain = sharedAudioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        osc.connect(gain);
+        gain.connect(sharedAudioCtx.destination);
+        osc.start(now);
+        osc.stop(now + dur);
+      } catch (e) {}
+    }
+
+    function playStartCue() {
+      beep(1046, 0.35, 0.45, 0);
+    }
+
+    function playStopCue() {
+      beep(880, 0.18, 0.45, 0);
+      beep(587, 0.32, 0.45, 0.22);
     }
 
     function toast(msg) {
@@ -762,6 +787,7 @@
     }
 
     function toggleSessionTimer() {
+      unlockAudio();
       const btn = document.getElementById('sessionTogglePill');
       if (sessionInterval) {
         clearInterval(sessionInterval);
@@ -775,6 +801,17 @@
         }, 1000);
         btn.textContent = 'Pause Session';
       }
+    }
+
+    function resetSessionTime() {
+      if (sessionInterval) {
+        clearInterval(sessionInterval);
+        sessionInterval = null;
+      }
+      state.sessionSec = 0;
+      document.getElementById('sessionTogglePill').textContent = 'Start Session';
+      save();
+      toast('Training time reset to 00:00');
     }
 
     function toggleWarmupTimer() {
@@ -807,6 +844,7 @@
     }
 
     function startRest(sec) {
+      unlockAudio();
       stopRest();
       restRemaining = sec;
       document.getElementById('restClock').textContent = fmt(restRemaining);
@@ -815,7 +853,7 @@
         document.getElementById('restClock').textContent = fmt(Math.max(0, restRemaining));
         if (restRemaining <= 0) {
           stopRest();
-          beep(1046, 0.35);
+          playStartCue();
           toast('Rest Complete — Go!');
         }
       }, 1000);
@@ -871,31 +909,44 @@
 
     function startHangTimer() {
       if (hangInterval) return;
+      unlockAudio();
       if (!sessionInterval) toggleSessionTimer();
       const target = Number(document.getElementById('hangDuration').value) || 25;
       let phase = 'prep';
       let t = 3.0;
+      let lastCountdownSec = 3;
       const clock = document.getElementById('hangClock');
       const status = document.getElementById('hangStatus');
-      status.textContent = 'GET READY...';
-      beep(660, 0.12);
+      status.textContent = 'GET READY... 3';
+      clock.style.color = 'var(--amber)';
+      clock.textContent = '3.0s';
+      beep(660, 0.12, 0.35);
 
       hangInterval = setInterval(() => {
         t = Math.round((t - 0.1) * 10) / 10;
-        clock.textContent = t.toFixed(1) + 's';
+        clock.textContent = Math.max(0, t).toFixed(1) + 's';
+        if (phase === 'prep') {
+          const secLeft = Math.ceil(t);
+          if (secLeft > 0 && secLeft < lastCountdownSec) {
+            lastCountdownSec = secLeft;
+            status.textContent = 'GET READY... ' + secLeft;
+            beep(660, 0.12, 0.35);
+          }
+        }
         if (t <= 0) {
           if (phase === 'prep') {
             phase = 'hang';
             t = target;
             status.textContent = 'HANG NOW!';
             clock.style.color = '#22c55e';
-            beep(1046, 0.25);
+            clock.textContent = target.toFixed(1) + 's';
+            playStartCue();
           } else {
             clearInterval(hangInterval);
             hangInterval = null;
             clock.style.color = 'var(--accent)';
             status.textContent = 'SET COMPLETE!';
-            beep(880, 0.35);
+            playStopCue();
             logHangManual();
             startRest(Number(document.getElementById('hangRest').value) || 180);
           }
