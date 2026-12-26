@@ -336,10 +336,7 @@
   <header>
     <div class="top-row">
       <div class="brand">LC-Coach ClimbLog</div>
-      <div style="display:flex;align-items:center;gap:6px;">
-        <div class="session-timer" id="sessionClock">00:00</div>
-        <button class="btn-sm" onclick="resetSessionTime()" title="Reset training time to 00:00">Reset</button>
-      </div>
+      <div class="session-timer" id="sessionClock" title="Double-tap to reset to 00:00" style="cursor:pointer;user-select:none;-webkit-user-select:none;">00:00</div>
     </div>
     <div class="pill-row">
       <button class="pill warn" id="tapePill" onclick="toggleTape()">H-Tape Left PIPs: OFF</button>
@@ -686,39 +683,98 @@
     }
 
     let sharedAudioCtx = null;
-    function unlockAudio() {
+    function getAudioCtx() {
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!sharedAudioCtx) sharedAudioCtx = new AudioCtx();
         if (sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume();
-      } catch (e) {}
+        return sharedAudioCtx;
+      } catch (e) {
+        return null;
+      }
     }
 
-    function beep(freq = 880, dur = 0.15, vol = 0.35, delay = 0) {
-      try {
-        unlockAudio();
-        if (!sharedAudioCtx) return;
-        const now = sharedAudioCtx.currentTime + delay;
-        const osc = sharedAudioCtx.createOscillator();
-        const gain = sharedAudioCtx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, now);
-        gain.gain.setValueAtTime(vol, now);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-        osc.connect(gain);
-        gain.connect(sharedAudioCtx.destination);
-        osc.start(now);
-        osc.stop(now + dur);
-      } catch (e) {}
+    function unlockAudio() {
+      getAudioCtx();
     }
 
+    // Sound 1: Crisp mechanical click when tapping Start
+    function playClick() {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime + 0.01;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(1400, now);
+      osc.frequency.exponentialRampToValueAtTime(320, now + 0.035);
+      gain.gain.setValueAtTime(0.5, now);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.04);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.045);
+    }
+
+    // Sound 2: Bright rising two-note "GO!" chime when the hang/exercise starts
     function playStartCue() {
-      beep(1046, 0.35, 0.45, 0);
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const notes = [
+        { f: 784, t: 0.0, d: 0.12 },   // G5
+        { f: 1175, t: 0.11, d: 0.28 }  // D6
+      ];
+      notes.forEach(n => {
+        const now = ctx.currentTime + n.t;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(n.f, now);
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + n.d);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + n.d + 0.01);
+      });
     }
 
+    // Sound 3: Retro "dying Pac-Man" descending warble when the exercise is over
     function playStopCue() {
-      beep(880, 0.18, 0.45, 0);
-      beep(587, 0.32, 0.45, 0.22);
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const steps = [
+        [620, 480], [560, 430], [500, 380],
+        [440, 330], [380, 270], [310, 190]
+      ];
+      const stepDur = 0.09;
+      steps.forEach((pair, i) => {
+        const start = ctx.currentTime + i * stepDur;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(pair[0], start);
+        osc.frequency.linearRampToValueAtTime(pair[1], start + stepDur * 0.9);
+        gain.gain.setValueAtTime(0.22, start);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + stepDur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + stepDur + 0.01);
+      });
+      // Final low "bwop-bwop" drop
+      const endStart = ctx.currentTime + steps.length * stepDur + 0.03;
+      const osc2 = ctx.createOscillator();
+      const gain2 = ctx.createGain();
+      osc2.type = 'sawtooth';
+      osc2.frequency.setValueAtTime(220, endStart);
+      osc2.frequency.exponentialRampToValueAtTime(95, endStart + 0.22);
+      gain2.gain.setValueAtTime(0.26, endStart);
+      gain2.gain.exponentialRampToValueAtTime(0.0001, endStart + 0.24);
+      osc2.connect(gain2);
+      gain2.connect(ctx.destination);
+      osc2.start(endStart);
+      osc2.stop(endStart + 0.25);
     }
 
     function toast(msg) {
@@ -822,7 +878,6 @@
         btn.textContent = 'Resume Warm-Up';
         save();
       } else {
-        if (!sessionInterval) toggleSessionTimer();
         warmupInterval = setInterval(() => {
           state.warmupSec++;
           document.getElementById('warmupClock').textContent = fmt(state.warmupSec);
@@ -887,7 +942,6 @@
     }
 
     function addBoulder() {
-      if (!sessionInterval) toggleSessionTimer();
       const item = {
         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         circuit: selectedCircuit,
@@ -909,8 +963,7 @@
 
     function startHangTimer() {
       if (hangInterval) return;
-      unlockAudio();
-      if (!sessionInterval) toggleSessionTimer();
+      playClick();
       const target = Number(document.getElementById('hangDuration').value) || 25;
       let phase = 'prep';
       let t = 3.0;
@@ -920,7 +973,6 @@
       status.textContent = 'GET READY... 3';
       clock.style.color = 'var(--amber)';
       clock.textContent = '3.0s';
-      beep(660, 0.12, 0.35);
 
       hangInterval = setInterval(() => {
         t = Math.round((t - 0.1) * 10) / 10;
@@ -930,7 +982,6 @@
           if (secLeft > 0 && secLeft < lastCountdownSec) {
             lastCountdownSec = secLeft;
             status.textContent = 'GET READY... ' + secLeft;
-            beep(660, 0.12, 0.35);
           }
         }
         if (t <= 0) {
@@ -1120,6 +1171,25 @@ ${notes}`;
 
       document.getElementById('reportPreview').textContent = buildReport();
     }
+
+    // Double-tap handler for #sessionClock (works reliably on iOS touch & desktop)
+    (function setupClockDoubleTap() {
+      const clockEl = document.getElementById('sessionClock');
+      let lastTap = 0;
+      clockEl.addEventListener('touchend', function (e) {
+        const now = Date.now();
+        if (now - lastTap < 350 && now - lastTap > 0) {
+          e.preventDefault();
+          resetSessionTime();
+          lastTap = 0;
+        } else {
+          lastTap = now;
+        }
+      });
+      clockEl.addEventListener('dblclick', function () {
+        resetSessionTime();
+      });
+    })();
 
     render();
   </script>
