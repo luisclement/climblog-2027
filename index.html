@@ -345,13 +345,13 @@
     </div>
     <div class="rest-bar">
       <div>
-        <div style="font-size:11px;color:var(--muted);font-weight:700;">REST TIMER</div>
-        <div class="rest-time" id="restClock">00:00</div>
+        <div style="font-size:11px;color:var(--muted);font-weight:700;">REST SETTING</div>
+        <div class="rest-time" id="restClock">03:00</div>
       </div>
       <div class="rest-btns">
         <button class="btn-sm primary" onclick="addRest(60)">+1 min</button>
         <button class="btn-sm" onclick="addRest(30)">+30s</button>
-        <button class="btn-sm" id="restToggleBtn" style="background:var(--green);color:#052e16;border-color:var(--green);" onclick="toggleRest()">Start</button>
+        <button class="btn-sm danger" onclick="clearRestSetting()">Clear</button>
       </div>
     </div>
   </header>
@@ -454,7 +454,7 @@
           </div>
         </div>
 
-        <button class="btn btn-primary" onclick="addBoulder()">+ Log Boulder &amp; Start Rest</button>
+        <button class="btn btn-primary" onclick="addBoulder()">+ Log Boulder</button>
       </div>
 
       <div class="card">
@@ -502,15 +502,9 @@
           </div>
         </div>
 
-        <div class="grid-2">
-          <div>
-            <label>Target Duration (sec)</label>
-            <input type="number" id="hangDuration" value="25" min="5" max="60" />
-          </div>
-          <div>
-            <label>Rest After Hang (sec)</label>
-            <input type="number" id="hangRest" value="180" min="30" max="300" />
-          </div>
+        <div>
+          <label>Target Hang Duration (sec) — Rest uses top bar setting</label>
+          <input type="number" id="hangDuration" value="25" min="5" max="60" />
         </div>
 
         <div class="hang-display">
@@ -671,9 +665,9 @@
     let selectedCircuit = 'Blue';
     let sessionInterval = null;
     let warmupInterval = null;
-    let restInterval = null;
-    let restRemaining = 0;
+    let restTargetSec = 180; // Default 3:00 rest, set via top bar
     let hangInterval = null;
+    let hangPhase = 'idle'; // 'idle' | 'prep' | 'hang' | 'rest' 
 
     function save() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -896,72 +890,15 @@
       save();
     }
 
-    function updateRestButton() {
-      const btn = document.getElementById('restToggleBtn');
-      if (!btn) return;
-      if (restInterval) {
-        btn.textContent = 'Stop';
-        btn.className = 'btn-sm danger';
-        btn.style.background = '';
-        btn.style.color = '';
-        btn.style.borderColor = '';
-      } else {
-        btn.textContent = 'Start';
-        btn.className = 'btn-sm';
-        btn.style.background = 'var(--green)';
-        btn.style.color = '#052e16';
-        btn.style.borderColor = 'var(--green)';
-      }
-    }
-
-    function runRestCountdown() {
-      if (restInterval || restRemaining <= 0) return;
-      restInterval = setInterval(() => {
-        restRemaining--;
-        document.getElementById('restClock').textContent = fmt(Math.max(0, restRemaining));
-        if (restRemaining <= 0) {
-          stopRest();
-          playStartCue();
-          toast('Rest Complete — Go!');
-        }
-      }, 1000);
-      updateRestButton();
-    }
-
-    function toggleRest() {
-      unlockAudio();
-      if (restInterval) {
-        stopRest();
-      } else {
-        if (restRemaining <= 0) {
-          toast('Tap +1 min or +30s first');
-          return;
-        }
-        playClick();
-        runRestCountdown();
-      }
-    }
-
     function addRest(sec) {
       unlockAudio();
-      restRemaining += sec;
-      document.getElementById('restClock').textContent = fmt(restRemaining);
+      restTargetSec += sec;
+      document.getElementById('restClock').textContent = fmt(restTargetSec);
     }
 
-    function startRest(sec) {
-      unlockAudio();
-      stopRest();
-      restRemaining = sec;
-      document.getElementById('restClock').textContent = fmt(restRemaining);
-      runRestCountdown();
-    }
-
-    function stopRest() {
-      if (restInterval) clearInterval(restInterval);
-      restInterval = null;
-      restRemaining = 0;
+    function clearRestSetting() {
+      restTargetSec = 0;
       document.getElementById('restClock').textContent = '00:00';
-      updateRestButton();
     }
 
     function selectCircuit(c, btn) {
@@ -990,7 +927,6 @@
       };
       state.boulders.unshift(item);
       save();
-      startRest(120);
       toast(`Logged ${item.circuit} ${item.grade} (${item.status})`);
     }
 
@@ -1000,10 +936,15 @@
     }
 
     function startHangTimer() {
-      if (hangInterval) return;
+      // Allow starting a new hang immediately even if currently resting
+      if (hangInterval && hangPhase !== 'rest') return;
+      if (hangInterval) {
+        clearInterval(hangInterval);
+        hangInterval = null;
+      }
       playClick();
       const target = Number(document.getElementById('hangDuration').value) || 25;
-      let phase = 'prep';
+      hangPhase = 'prep';
       let t = 3.0;
       let lastCountdownSec = 3;
       const clock = document.getElementById('hangClock');
@@ -1013,31 +954,55 @@
       clock.textContent = '3.0s';
 
       hangInterval = setInterval(() => {
-        t = Math.round((t - 0.1) * 10) / 10;
-        clock.textContent = Math.max(0, t).toFixed(1) + 's';
-        if (phase === 'prep') {
-          const secLeft = Math.ceil(t);
-          if (secLeft > 0 && secLeft < lastCountdownSec) {
-            lastCountdownSec = secLeft;
-            status.textContent = 'GET READY... ' + secLeft;
+        if (hangPhase === 'prep' || hangPhase === 'hang') {
+          t = Math.round((t - 0.1) * 10) / 10;
+          clock.textContent = Math.max(0, t).toFixed(1) + 's';
+          if (hangPhase === 'prep') {
+            const secLeft = Math.ceil(t);
+            if (secLeft > 0 && secLeft < lastCountdownSec) {
+              lastCountdownSec = secLeft;
+              status.textContent = 'GET READY... ' + secLeft;
+            }
           }
-        }
-        if (t <= 0) {
-          if (phase === 'prep') {
-            phase = 'hang';
-            t = target;
-            status.textContent = 'HANG NOW!';
-            clock.style.color = '#22c55e';
-            clock.textContent = target.toFixed(1) + 's';
-            playStartCue();
-          } else {
+          if (t <= 0) {
+            if (hangPhase === 'prep') {
+              hangPhase = 'hang';
+              t = target;
+              status.textContent = 'HANG NOW!';
+              clock.style.color = '#22c55e';
+              clock.textContent = target.toFixed(1) + 's';
+              playStartCue();
+            } else {
+              // Hang finished -> play Pac-Man stop cue, log set, and auto-start rest on the big screen
+              playStopCue();
+              logHangManual();
+              if (restTargetSec > 0) {
+                hangPhase = 'rest';
+                t = restTargetSec;
+                status.textContent = 'RESTING (tap Start Hang Timer to skip)';
+                clock.style.color = 'var(--accent)';
+                clock.textContent = fmt(Math.ceil(t));
+              } else {
+                clearInterval(hangInterval);
+                hangInterval = null;
+                hangPhase = 'idle';
+                clock.style.color = 'var(--accent)';
+                status.textContent = 'SET COMPLETE!';
+              }
+            }
+          }
+        } else if (hangPhase === 'rest') {
+          t = Math.round((t - 0.1) * 10) / 10;
+          clock.textContent = fmt(Math.max(0, Math.ceil(t)));
+          if (t <= 0) {
             clearInterval(hangInterval);
             hangInterval = null;
-            clock.style.color = 'var(--accent)';
-            status.textContent = 'SET COMPLETE!';
-            playStopCue();
-            logHangManual();
-            startRest(Number(document.getElementById('hangRest').value) || 180);
+            hangPhase = 'idle';
+            clock.style.color = '#22c55e';
+            clock.textContent = target.toFixed(1) + 's';
+            status.textContent = 'REST COMPLETE — READY FOR NEXT SET!';
+            playStartCue();
+            toast('Rest Complete — Ready!');
           }
         }
       }, 100);
