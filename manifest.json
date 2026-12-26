@@ -1,0 +1,10 @@
+{
+  "name": "ClimbLog 2027",
+  "short_name": "ClimbLog",
+  "description": "Mobile bouldering, density hang, and training session logger for the 2027 season.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b0f17",
+  "theme_color": "#0b0f17",
+  "orientation": "portrait"
+}

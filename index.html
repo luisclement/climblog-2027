@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ClimbLog 2027" />
+  <meta name="theme-color" content="#0b0f17" />
+  <link rel="manifest" href="manifest.json" />
+  <title>ClimbLog 2027</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --card: #131a26;
+      --card-2: #1a2333;
+      --border: #263248;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --blue: #3b82f6;
+      --red: #ef4444;
+      --black: #334155;
+      --amber: #f59e0b;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 90px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(11, 15, 23, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+    }
+    .top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand { font-weight: 800; font-size: 16px; letter-spacing: 0.3px; }
+    .session-timer {
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--accent);
+      background: var(--card-2);
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+    .pill-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+    .pill {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .pill.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--accent);
+      color: var(--text);
+    }
+    .pill.warn {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: var(--amber);
+      color: #fde68a;
+    }
+    .pill.done {
+      background: rgba(34, 197, 94, 0.16);
+      border-color: var(--green);
+      color: #bbf7d0;
+    }
+    .rest-bar {
+      margin-top: 8px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .rest-time {
+      font-variant-numeric: tabular-nums;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--green);
+      min-width: 62px;
+    }
+    .rest-btns { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
+    .btn-sm {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-sm.primary { background: var(--accent); color: #082f49; border-color: var(--accent); }
+    .btn-sm.danger { background: rgba(239,68,68,0.18); color: #fecaca; border-color: var(--red); }
+
+    main { padding: 12px 14px; max-width: 680px; margin: 0 auto; }
+    .section { display: none; }
+    .section.active { display: block; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .card h2 {
+      margin: 0 0 10px 0;
+      font-size: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin: 8px 0 4px; font-weight: 600; }
+    input, select, textarea {
+      width: 100%;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 15px;
+      font-family: inherit;
+    }
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 11px;
+      border: none;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .btn-primary { background: var(--accent); color: #082f49; }
+    .btn-green { background: var(--green); color: #052e16; }
+    .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
+
+    .circuit-btn {
+      padding: 10px 6px;
+      border-radius: 10px;
+      border: 2px solid transparent;
+      font-weight: 800;
+      font-size: 13px;
+      color: #fff;
+      cursor: pointer;
+      opacity: 0.72;
+    }
+    .circuit-btn.selected { opacity: 1; border-color: #fff; transform: scale(1.02); }
+    .c-green { background: #16a34a; }
+    .c-blue { background: #2563eb; }
+    .c-red { background: #dc2626; }
+    .c-black { background: #1e293b; border-color: #475569; }
+
+    .log-item {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+    }
+    .log-meta { color: var(--muted); font-size: 12px; margin-top: 2px; }
+    .hang-display {
+      text-align: center;
+      padding: 14px;
+      background: var(--card-2);
+      border-radius: 12px;
+      margin: 10px 0;
+      border: 1px solid var(--border);
+    }
+    .hang-clock {
+      font-size: 42px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+    }
+    .hang-status { font-size: 13px; color: var(--muted); font-weight: 700; }
+
+    nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(11, 15, 23, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+      z-index: 60;
+    }
+    nav button {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 8px 4px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    nav button.active { color: var(--accent); background: rgba(56, 189, 248, 0.12); }
+    .toast {
+      position: fixed;
+      top: 70px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #22c55e;
+      color: #052e16;
+      font-weight: 800;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      display: none;
+      z-index: 100;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast">Saved!</div>
+
+  <header>
+    <div class="top-row">
+      <div class="brand">ClimbLog 2027</div>
+      <div class="session-timer" id="sessionClock">00:00</div>
+    </div>
+    <div class="pill-row">
+      <button class="pill warn" id="tapePill" onclick="toggleTape()">H-Tape Left PIPs: OFF</button>
+      <button class="pill" id="sessionTogglePill" onclick="toggleSessionTimer()">Start Session</button>
+      <button class="pill" id="warmupPill" onclick="toggleWarmupDone()">Warm-Up: Pending</button>
+    </div>
+    <div class="rest-bar">
+      <div>
+        <div style="font-size:11px;color:var(--muted);font-weight:700;">REST TIMER</div>
+        <div class="rest-time" id="restClock">00:00</div>
+      </div>
+      <div class="rest-btns">
+        <button class="btn-sm" onclick="startRest(90)">1:30</button>
+        <button class="btn-sm" onclick="startRest(120)">2:00</button>
+        <button class="btn-sm primary" onclick="startRest(180)">3:00</button>
+        <button class="btn-sm" onclick="adjustRest(15)">+15s</button>
+        <button class="btn-sm danger" onclick="stopRest()">Stop</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- TAB 1: BOULDERS & WARMUP -->
+    <section id="tab-boulders" class="section active">
+      <div class="card">
+        <h2>
+          <span>Warm-Up</span>
+          <span id="warmupClock" style="color:var(--accent);font-variant-numeric:tabular-nums;">00:00</span>
+        </h2>
+        <div class="grid-2">
+          <button class="btn btn-outline" style="margin-top:0;" id="warmupTimerBtn" onclick="toggleWarmupTimer()">Start Warm-Up Timer</button>
+          <button class="btn btn-green" style="margin-top:0;" onclick="toggleWarmupDone()">Mark Complete</button>
+        </div>
+        <div class="pill-row" style="margin-top:10px;">
+          <button class="pill" onclick="toggleCheck(this, 'mobility')">Mobility</button>
+          <button class="pill" onclick="toggleCheck(this, 'extensors')">Extensors 2×15</button>
+          <button class="pill" onclick="toggleCheck(this, 'greens')">Easy Greens</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Log Boulder</h2>
+        <div class="grid-4">
+          <button class="circuit-btn c-green" onclick="selectCircuit('Green', this)">Green<br><small>5A–5C</small></button>
+          <button class="circuit-btn c-blue selected" onclick="selectCircuit('Blue', this)">Blue<br><small>6A–6B+</small></button>
+          <button class="circuit-btn c-red" onclick="selectCircuit('Red', this)">Red<br><small>6C–7A</small></button>
+          <button class="circuit-btn c-black" onclick="selectCircuit('Black', this)">Black<br><small>7A+–7C</small></button>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label>Font Grade</label>
+            <select id="boulderGrade">
+              <option>5A</option><option>5B</option><option>5C</option>
+              <option>6A</option><option selected>6A+</option><option>6B</option><option>6B+</option>
+              <option>6C</option><option>6C+</option><option>7A</option>
+              <option>7A+</option><option>7B</option><option>7B+</option><option>7C</option>
+            </select>
+          </div>
+          <div>
+            <label>Status</label>
+            <select id="boulderStatus" onchange="syncTries()">
+              <option value="Flash">Flash (1 try)</option>
+              <option value="Sent">Sent</option>
+              <option value="Attempted (DNF)">Attempted (DNF)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label>Tries</label>
+            <input type="number" id="boulderTries" value="1" min="1" max="20" />
+          </div>
+          <div>
+            <label>Hold / Style</label>
+            <select id="boulderStyle">
+              <option>Open-Hand / Sloper</option>
+              <option>Volumes / Slab</option>
+              <option>Pinches / Jugs</option>
+              <option>Compression / Roof</option>
+              <option>⚠️ Half-Crimp / Edge</option>
+            </select>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" onclick="addBoulder()">+ Log Boulder & Start Rest</button>
+      </div>
+
+      <div class="card">
+        <h2>Session Boulders <span id="boulderCount" style="color:var(--muted);font-size:13px;">0</span></h2>
+        <div id="boulderList"><div class="log-meta">No boulders logged yet.</div></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: FINGER HANGS -->
+    <section id="tab-hangs" class="section">
+      <div class="card">
+        <h2>Fingerboard / Density Hangs</h2>
+        <div class="grid-2">
+          <div>
+            <label>Edge Size</label>
+            <select id="hangEdge">
+              <option value="20mm" selected>20 mm</option>
+              <option value="25mm">25 mm</option>
+              <option value="18mm">18 mm</option>
+              <option value="30mm">30 mm</option>
+            </select>
+          </div>
+          <div>
+            <label>Grip Type</label>
+            <select id="hangGrip">
+              <option>Open-Hand / 3FD</option>
+              <option>4-Finger Open</option>
+              <option>⚠️ Half-Crimp</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label>Load Mode</label>
+            <select id="hangLoadMode">
+              <option value="BW">Bodyweight (BW)</option>
+              <option value="Feet Assisted">Feet Assisted (-kg)</option>
+              <option value="Added Weight">Added Weight (+kg)</option>
+            </select>
+          </div>
+          <div>
+            <label>Weight (kg, if +/-)</label>
+            <input type="number" id="hangWeight" value="0" step="0.5" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label>Target Duration (sec)</label>
+            <input type="number" id="hangDuration" value="25" min="5" max="60" />
+          </div>
+          <div>
+            <label>Rest After Hang (sec)</label>
+            <input type="number" id="hangRest" value="180" min="30" max="300" />
+          </div>
+        </div>
+
+        <div class="hang-display">
+          <div class="hang-status" id="hangStatus">READY (3s countdown lead-in)</div>
+          <div class="hang-clock" id="hangClock">25.0s</div>
+        </div>
+
+        <div class="grid-2">
+          <button class="btn btn-green" style="margin-top:0;" onclick="startHangTimer()">Start Hang Timer</button>
+          <button class="btn btn-outline" style="margin-top:0;" onclick="logHangManual()">Log Set Manually</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Logged Hangs <span id="hangCount" style="color:var(--muted);font-size:13px;">0</span></h2>
+        <div id="hangList"><div class="log-meta">No hangs logged yet.</div></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: STRENGTH & CORE -->
+    <section id="tab-strength" class="section">
+      <div class="card">
+        <h2>Strength & Core</h2>
+        <label>Exercise</label>
+        <select id="strExercise">
+          <option>Pull-Ups</option>
+          <option>Front-Lever Tuck Hold</option>
+          <option>Hollow-Body Hold</option>
+          <option>Scap Pull-Ups</option>
+          <option>Band Pull-Aparts / Extensors</option>
+          <option>Push-Ups</option>
+        </select>
+        <div class="grid-2">
+          <div>
+            <label>Sets × Reps / Sec</label>
+            <input type="text" id="strVolume" value="3×5" />
+          </div>
+          <div>
+            <label>Load</label>
+            <input type="text" id="strLoad" value="BW" />
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="addStrength()">+ Log Strength / Core</button>
+      </div>
+
+      <div class="card">
+        <h2>Logged Strength <span id="strCount" style="color:var(--muted);font-size:13px;">0</span></h2>
+        <div id="strList"><div class="log-meta">No strength sets logged yet.</div></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: FINISH & EXPORT -->
+    <section id="tab-export" class="section">
+      <div class="card">
+        <h2>Post-Session Check-In</h2>
+        <div class="grid-2">
+          <div>
+            <label>Session Type / Focus</label>
+            <input type="text" id="sessionFocus" value="P1 Base — Density Hangs & Technique" />
+          </div>
+          <div>
+            <label>Session RPE (1–10)</label>
+            <input type="number" id="sessionRpe" min="1" max="10" step="0.5" placeholder="e.g. 6.5" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label>Left PIP Pain (0–10)</label>
+            <input type="number" id="sessionPip" min="0" max="10" step="0.5" placeholder="0" />
+          </div>
+          <div>
+            <label>Indoor / Outdoor</label>
+            <select id="sessionVenue">
+              <option>Indoor</option>
+              <option>Outdoor</option>
+            </select>
+          </div>
+        </div>
+        <label>Notes (skin, energy, hard tries)</label>
+        <textarea id="sessionNotes" rows="3" placeholder="e.g. 4th hang set felt hard; PIPs 0/10"></textarea>
+
+        <button class="btn btn-green" onclick="copyCoachReport()">Copy Coach Report (Paste to Gemini)</button>
+        <button class="btn btn-primary" onclick="exportCSV()">Download CSV (for Google Drive)</button>
+        <button class="btn btn-outline" style="color:#fca5a5;border-color:#7f1d1d;" onclick="resetSession()">Reset / New Session</button>
+      </div>
+
+      <div class="card">
+        <h2>Live Coach Report Preview</h2>
+        <pre id="reportPreview" style="white-space:pre-wrap;font-size:12px;color:var(--muted);margin:0;"></pre>
+      </div>
+    </section>
+  </main>
+
+  <nav>
+    <button class="active" onclick="switchTab('boulders', this)">Boulders</button>
+    <button onclick="switchTab('hangs', this)">Hangs</button>
+    <button onclick="switchTab('strength', this)">Strength</button>
+    <button onclick="switchTab('export', this)">Finish</button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = 'climblog_2027_state_v1';
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || {
+      date: new Date().toISOString().slice(0, 10),
+      tapeOn: false,
+      warmupDone: false,
+      warmupSec: 0,
+      warmupChecks: {},
+      sessionSec: 0,
+      boulders: [],
+      hangs: [],
+      strength: []
+    };
+
+    let selectedCircuit = 'Blue';
+    let sessionInterval = null;
+    let warmupInterval = null;
+    let restInterval = null;
+    let restRemaining = 0;
+    let hangInterval = null;
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      render();
+    }
+
+    function beep(freq = 880, dur = 0.15) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.frequency.value = freq;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + dur);
+        osc.stop(ctx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      setTimeout(() => el.style.display = 'none', 1800);
+    }
+
+    function fmt(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+    }
+
+    function toggleTape() {
+      state.tapeOn = !state.tapeOn;
+      save();
+    }
+
+    function toggleSessionTimer() {
+      const btn = document.getElementById('sessionTogglePill');
+      if (sessionInterval) {
+        clearInterval(sessionInterval);
+        sessionInterval = null;
+        btn.textContent = 'Resume Session';
+      } else {
+        sessionInterval = setInterval(() => {
+          state.sessionSec++;
+          document.getElementById('sessionClock').textContent = fmt(state.sessionSec);
+          if (state.sessionSec % 10 === 0) localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        }, 1000);
+        btn.textContent = 'Pause Session';
+      }
+    }
+
+    function toggleWarmupTimer() {
+      const btn = document.getElementById('warmupTimerBtn');
+      if (warmupInterval) {
+        clearInterval(warmupInterval);
+        warmupInterval = null;
+        btn.textContent = 'Resume Warm-Up';
+        save();
+      } else {
+        if (!sessionInterval) toggleSessionTimer();
+        warmupInterval = setInterval(() => {
+          state.warmupSec++;
+          document.getElementById('warmupClock').textContent = fmt(state.warmupSec);
+        }, 1000);
+        btn.textContent = 'Pause Warm-Up';
+      }
+    }
+
+    function toggleWarmupDone() {
+      if (warmupInterval) toggleWarmupTimer();
+      state.warmupDone = !state.warmupDone;
+      save();
+    }
+
+    function toggleCheck(el, key) {
+      state.warmupChecks[key] = !state.warmupChecks[key];
+      el.classList.toggle('done', state.warmupChecks[key]);
+      save();
+    }
+
+    function startRest(sec) {
+      stopRest();
+      restRemaining = sec;
+      document.getElementById('restClock').textContent = fmt(restRemaining);
+      restInterval = setInterval(() => {
+        restRemaining--;
+        document.getElementById('restClock').textContent = fmt(Math.max(0, restRemaining));
+        if (restRemaining <= 0) {
+          stopRest();
+          beep(1046, 0.35);
+          toast('Rest Complete — Go!');
+        }
+      }, 1000);
+    }
+
+    function adjustRest(delta) {
+      restRemaining = Math.max(0, restRemaining + delta);
+      document.getElementById('restClock').textContent = fmt(restRemaining);
+    }
+
+    function stopRest() {
+      if (restInterval) clearInterval(restInterval);
+      restInterval = null;
+      restRemaining = 0;
+      document.getElementById('restClock').textContent = '00:00';
+    }
+
+    function selectCircuit(c, btn) {
+      selectedCircuit = c;
+      document.querySelectorAll('.circuit-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      const defaults = { Green: '5B', Blue: '6A+', Red: '6C+', Black: '7A+' };
+      document.getElementById('boulderGrade').value = defaults[c];
+    }
+
+    function syncTries() {
+      const st = document.getElementById('boulderStatus').value;
+      const t = document.getElementById('boulderTries');
+      if (st === 'Flash') t.value = 1;
+      else if (Number(t.value) < 2) t.value = 2;
+    }
+
+    function addBoulder() {
+      if (!sessionInterval) toggleSessionTimer();
+      const item = {
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        circuit: selectedCircuit,
+        grade: document.getElementById('boulderGrade').value,
+        status: document.getElementById('boulderStatus').value,
+        tries: Number(document.getElementById('boulderTries').value) || 1,
+        style: document.getElementById('boulderStyle').value
+      };
+      state.boulders.unshift(item);
+      save();
+      startRest(120);
+      toast(`Logged ${item.circuit} ${item.grade} (${item.status})`);
+    }
+
+    function deleteItem(type, idx) {
+      state[type].splice(idx, 1);
+      save();
+    }
+
+    function startHangTimer() {
+      if (hangInterval) return;
+      if (!sessionInterval) toggleSessionTimer();
+      const target = Number(document.getElementById('hangDuration').value) || 25;
+      let phase = 'prep';
+      let t = 3.0;
+      const clock = document.getElementById('hangClock');
+      const status = document.getElementById('hangStatus');
+      status.textContent = 'GET READY...';
+      beep(660, 0.12);
+
+      hangInterval = setInterval(() => {
+        t = Math.round((t - 0.1) * 10) / 10;
+        clock.textContent = t.toFixed(1) + 's';
+        if (t <= 0) {
+          if (phase === 'prep') {
+            phase = 'hang';
+            t = target;
+            status.textContent = 'HANG NOW!';
+            clock.style.color = '#22c55e';
+            beep(1046, 0.25);
+          } else {
+            clearInterval(hangInterval);
+            hangInterval = null;
+            clock.style.color = 'var(--accent)';
+            status.textContent = 'SET COMPLETE!';
+            beep(880, 0.35);
+            logHangManual();
+            startRest(Number(document.getElementById('hangRest').value) || 180);
+          }
+        }
+      }, 100);
+    }
+
+    function logHangManual() {
+      const mode = document.getElementById('hangLoadMode').value;
+      const wt = document.getElementById('hangWeight').value;
+      const loadStr = mode === 'BW' ? 'BW' : `${mode} ${wt}kg`;
+      const item = {
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        edge: document.getElementById('hangEdge').value,
+        grip: document.getElementById('hangGrip').value,
+        load: loadStr,
+        sec: Number(document.getElementById('hangDuration').value) || 25
+      };
+      state.hangs.push(item);
+      save();
+      toast(`Logged ${item.edge} ${item.sec}s @ ${item.load}`);
+    }
+
+    function addStrength() {
+      const item = {
+        exercise: document.getElementById('strExercise').value,
+        volume: document.getElementById('strVolume').value,
+        load: document.getElementById('strLoad').value
+      };
+      state.strength.push(item);
+      save();
+      toast(`Logged ${item.exercise}`);
+    }
+
+    function buildReport() {
+      const focus = document.getElementById('sessionFocus').value;
+      const rpe = document.getElementById('sessionRpe').value || 'TBD';
+      const pip = document.getElementById('sessionPip').value || 'TBD';
+      const venue = document.getElementById('sessionVenue').value;
+      const notes = document.getElementById('sessionNotes').value || 'None';
+
+      const bLines = state.boulders.slice().reverse().map(b =>
+        `- [${b.time}] ${b.circuit} ${b.grade} | ${b.status} (${b.tries} tries) | ${b.style}`
+      ).join('\n') || '- None';
+
+      const hLines = state.hangs.map((h, i) =>
+        `- Set ${i+1} [${h.time}]: ${h.edge}, ${h.grip}, ${h.sec}s @ ${h.load}`
+      ).join('\n') || '- None';
+
+      const sLines = state.strength.map(s =>
+        `- ${s.exercise}: ${s.volume} @ ${s.load}`
+      ).join('\n') || '- None';
+
+      return `CLIMBLOG 2027 SESSION REPORT
+Date: ${state.date} | Venue: ${venue}
+Focus: ${focus}
+Duration: ${fmt(state.sessionSec)} | H-Tape Left PIPs: ${state.tapeOn ? 'YES' : 'NO'}
+Warm-Up: ${state.warmupDone ? 'Done' : 'In Progress'} (${fmt(state.warmupSec)})
+RPE: ${rpe}/10 | Left PIP Pain: ${pip}/10
+
+BOULDERS (${state.boulders.length} total):
+${bLines}
+
+FINGER HANGS (${state.hangs.length} sets):
+${hLines}
+
+STRENGTH & CORE:
+${sLines}
+
+NOTES:
+${notes}`;
+    }
+
+    function copyCoachReport() {
+      const text = buildReport();
+      navigator.clipboard.writeText(text).then(() => {
+        toast('Coach Report copied! Paste in Gemini.');
+      }).catch(() => {
+        alert('Copy failed — select text from the Preview box below.');
+      });
+    }
+
+    function exportCSV() {
+      const rows = [['Type', 'Time', 'Detail1', 'Detail2', 'Detail3', 'Detail4']];
+      state.boulders.forEach(b => rows.push(['Boulder', b.time, b.circuit, b.grade, b.status, `${b.tries} tries | ${b.style}`]));
+      state.hangs.forEach(h => rows.push(['Hang', h.time, h.edge, h.grip, `${h.sec}s`, h.load]));
+      state.strength.forEach(s => rows.push(['Strength', '', s.exercise, s.volume, s.load, '']));
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `climblog_${state.date}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast('CSV downloaded!');
+    }
+
+    function resetSession() {
+      if (!confirm('Clear current session and start fresh?')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      location.reload();
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      if (name === 'export') document.getElementById('reportPreview').textContent = buildReport();
+    }
+
+    function render() {
+      document.getElementById('sessionClock').textContent = fmt(state.sessionSec);
+      document.getElementById('warmupClock').textContent = fmt(state.warmupSec);
+      const tp = document.getElementById('tapePill');
+      tp.textContent = state.tapeOn ? 'H-Tape Left PIPs: ON' : 'H-Tape Left PIPs: OFF';
+      tp.className = 'pill ' + (state.tapeOn ? 'done' : 'warn');
+
+      const wp = document.getElementById('warmupPill');
+      wp.textContent = state.warmupDone ? `Warm-Up: Done (${fmt(state.warmupSec)})` : 'Warm-Up: Pending';
+      wp.className = 'pill ' + (state.warmupDone ? 'done' : '');
+
+      document.getElementById('boulderCount').textContent = state.boulders.length;
+      document.getElementById('boulderList').innerHTML = state.boulders.length ? state.boulders.map((b, i) => `
+        <div class="log-item">
+          <div>
+            <strong>${b.circuit} ${b.grade}</strong> — ${b.status} (${b.tries}t)
+            <div class="log-meta">${b.time} • ${b.style}</div>
+          </div>
+          <button class="btn-sm danger" onclick="deleteItem('boulders', ${i})">×</button>
+        </div>
+      `).join('') : '<div class="log-meta">No boulders logged yet.</div>';
+
+      document.getElementById('hangCount').textContent = state.hangs.length;
+      document.getElementById('hangList').innerHTML = state.hangs.length ? state.hangs.map((h, i) => `
+        <div class="log-item">
+          <div>
+            <strong>Set ${i+1}: ${h.edge} • ${h.sec}s @ ${h.load}</strong>
+            <div class="log-meta">${h.time} • ${h.grip}</div>
+          </div>
+          <button class="btn-sm danger" onclick="deleteItem('hangs', ${i})">×</button>
+        </div>
+      `).join('') : '<div class="log-meta">No hangs logged yet.</div>';
+
+      document.getElementById('strCount').textContent = state.strength.length;
+      document.getElementById('strList').innerHTML = state.strength.length ? state.strength.map((s, i) => `
+        <div class="log-item">
+          <div><strong>${s.exercise}</strong> — ${s.volume} @ ${s.load}</div>
+          <button class="btn-sm danger" onclick="deleteItem('strength', ${i})">×</button>
+        </div>
+      `).join('') : '<div class="log-meta">No strength sets logged yet.</div>';
+
+      document.getElementById('reportPreview').textContent = buildReport();
+    }
+
+    render();
+  </script>
+</body>
+</html>
