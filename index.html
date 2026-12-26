@@ -197,6 +197,67 @@
       font-size: 13px;
     }
     .log-meta { color: var(--muted); font-size: 12px; margin-top: 2px; }
+
+    .plan-step {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 8px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      cursor: pointer;
+      transition: opacity 0.15s ease, border-color 0.15s ease;
+    }
+    .plan-step.checked {
+      border-color: var(--green);
+      opacity: 0.65;
+    }
+    .plan-check {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 2px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+      font-size: 13px;
+      font-weight: 900;
+      color: #052e16;
+    }
+    .plan-step.checked .plan-check {
+      background: var(--green);
+      border-color: var(--green);
+    }
+    .plan-title {
+      font-weight: 800;
+      font-size: 14px;
+      color: var(--text);
+    }
+    .plan-step.checked .plan-title {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+    .plan-desc {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 3px;
+      line-height: 1.4;
+    }
+    .guardrail-box {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      color: #fde68a;
+      line-height: 1.4;
+      margin-top: 8px;
+    }
+
     .hang-display {
       text-align: center;
       padding: 14px;
@@ -222,8 +283,8 @@
       backdrop-filter: blur(10px);
       border-top: 1px solid var(--border);
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
       z-index: 60;
     }
     nav button {
@@ -232,7 +293,7 @@
       color: var(--muted);
       font-size: 11px;
       font-weight: 700;
-      padding: 8px 4px;
+      padding: 8px 2px;
       border-radius: 10px;
       cursor: pointer;
     }
@@ -283,8 +344,41 @@
   </header>
 
   <main>
-    <!-- TAB 1: BOULDERS & WARMUP -->
-    <section id="tab-boulders" class="section active">
+    <!-- TAB 1: TODAY'S PLAN SUMMARY -->
+    <section id="tab-plan" class="section active">
+      <div class="card">
+        <h2>
+          <span>Today's Plan</span>
+          <button class="btn-sm" onclick="togglePlanEditor()">Edit / Paste</button>
+        </h2>
+        <label style="margin-top:0;">Quick Load Phase 1 Preset</label>
+        <select id="planPreset" onchange="applyPlanPreset(this.value)">
+          <option value="density">P1 Base — Density Hangs & Technique</option>
+          <option value="arc">P1 Base — ARC + Antagonist & Core</option>
+          <option value="fun">P1 Base — Fun Project Window + Volume</option>
+          <option value="rock">Weekend Real Rock Swap (Open-Hand)</option>
+          <option value="custom">Custom / Pasted Plan</option>
+        </select>
+
+        <div class="guardrail-box" id="planGuardrail">
+          <strong>Guardrails:</strong> H-tape both left middle &amp; ring PIPs. Strict Open-Hand / 3-Finger Drag only. Bail immediately if PIP &gt; 1/10.
+        </div>
+
+        <div id="planStepsList"></div>
+
+        <div id="planEditorBox" style="display:none; margin-top:12px; border-top:1px solid var(--border); padding-top:10px;">
+          <label>Customize Steps (one per line: <code>Step Title | Short description</code>)</label>
+          <textarea id="planEditorText" rows="6"></textarea>
+          <div class="grid-2">
+            <button class="btn btn-green" style="margin-top:8px;" onclick="saveCustomPlan()">Save Plan</button>
+            <button class="btn btn-outline" style="margin-top:8px;" onclick="togglePlanEditor()">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: BOULDERS & WARMUP -->
+    <section id="tab-boulders" class="section">
       <div class="card">
         <h2>
           <span>Warm-Up</span>
@@ -347,7 +441,7 @@
           </div>
         </div>
 
-        <button class="btn btn-primary" onclick="addBoulder()">+ Log Boulder & Start Rest</button>
+        <button class="btn btn-primary" onclick="addBoulder()">+ Log Boulder &amp; Start Rest</button>
       </div>
 
       <div class="card">
@@ -356,7 +450,7 @@
       </div>
     </section>
 
-    <!-- TAB 2: FINGER HANGS -->
+    <!-- TAB 3: FINGER HANGS -->
     <section id="tab-hangs" class="section">
       <div class="card">
         <h2>Fingerboard / Density Hangs</h2>
@@ -423,10 +517,10 @@
       </div>
     </section>
 
-    <!-- TAB 3: STRENGTH & CORE -->
+    <!-- TAB 4: STRENGTH & CORE -->
     <section id="tab-strength" class="section">
       <div class="card">
-        <h2>Strength & Core</h2>
+        <h2>Strength &amp; Core</h2>
         <label>Exercise</label>
         <select id="strExercise">
           <option>Pull-Ups</option>
@@ -455,7 +549,7 @@
       </div>
     </section>
 
-    <!-- TAB 4: FINISH & EXPORT -->
+    <!-- TAB 5: FINISH & EXPORT -->
     <section id="tab-export" class="section">
       <div class="card">
         <h2>Post-Session Check-In</h2>
@@ -498,14 +592,53 @@
   </main>
 
   <nav>
-    <button class="active" onclick="switchTab('boulders', this)">Boulders</button>
+    <button class="active" onclick="switchTab('plan', this)">Plan</button>
+    <button onclick="switchTab('boulders', this)">Boulders</button>
     <button onclick="switchTab('hangs', this)">Hangs</button>
     <button onclick="switchTab('strength', this)">Strength</button>
     <button onclick="switchTab('export', this)">Finish</button>
   </nav>
 
   <script>
-    const STORAGE_KEY = 'climblog_2027_state_v1';
+    const STORAGE_KEY = 'climblog_2027_state_v2';
+
+    const PLAN_PRESETS = {
+      density: {
+        focus: 'P1 Base — Density Hangs & Technique',
+        steps: [
+          { title: '1. Warm-Up (~15 min)', desc: '5 min mobility, band pull-aparts, extensors 2×15 -> 10 min easy Greens (5A–5C) into 1–2 Blues.', done: false },
+          { title: '2. Density Hangs (~15 min)', desc: '20–25 mm edge, strict Open-Hand / 3FD. 4×25s @ BW, 3 min full rest. Stop if PIP > 1/10.', done: false },
+          { title: '3. Open-Hand Technique (30 min)', desc: 'Blues (6A–6B+) only on slopers, volumes, pinches, slabs. Silent feet, RPE ≤ 6.5, no limit detours.', done: false },
+          { title: '4. Strength & Core (~10 min)', desc: 'Pull-Ups 3×5 @ BW (2–3 min rest) + optional Front-Lever tuck or Hollow-Body primer.', done: false }
+        ]
+      },
+      arc: {
+        focus: 'P1 Base — ARC + Antagonist & Core',
+        steps: [
+          { title: '1. Warm-Up (~15 min)', desc: 'H-tape PIPs, shoulder/wrist mobility, extensor bands 2×15, easy Greens.', done: false },
+          { title: '2. Continuous ARC (2×15 min)', desc: 'Greens (5A–5C) + easy Blues, open-hand only, RPE 4–5, 5 min rest between sets. Cap at 60 min total.', done: false },
+          { title: '3. Antagonist & Core (~15 min)', desc: 'Push-ups 3×10, band rows 3×12, Front-Lever tuck holds 3×12s or Hollow-Body 3×25s.', done: false }
+        ]
+      },
+      fun: {
+        focus: 'P1 Base — Fun Project Window + Volume',
+        steps: [
+          { title: '1. Warm-Up (~15 min)', desc: 'H-tape PIPs, mobility + extensors 2×15, Greens into 2–3 smooth Blues.', done: false },
+          { title: '2. Fun Project Window (15–20 min)', desc: '1–2 PIP-safe harder Red (7A) or accessible Black (7A+) on slopers/volumes/slabs. Max 4–6 total tries fresh.', done: false },
+          { title: '3. Easy Open-Hand Volume (25 min)', desc: '6–8 Greens & Blues (5C–6B+), smooth flow, RPE ≤ 6.', done: false },
+          { title: '4. Prehab Finish (5 min)', desc: 'Scap pull-ups 2×15 + light extensor openings.', done: false }
+        ]
+      },
+      rock: {
+        focus: 'Weekend Real Rock Swap (Open-Hand)',
+        steps: [
+          { title: '1. Approach & Warm-Up (20 min)', desc: 'H-tape PIPs, mobility + band extensors, 4–5 easy warm-up lines/boulders.', done: false },
+          { title: '2. Open-Hand Mileage', desc: 'Focus on footwork, slabs, slopers, and big holds. Avoid sharp/small crimps.', done: false },
+          { title: '3. Recovery Rule', desc: 'Replaces weekend gym session (never stack). Keep 48h+ before next fingerboard day.', done: false }
+        ]
+      }
+    };
+
     let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || {
       date: new Date().toISOString().slice(0, 10),
       tapeOn: false,
@@ -513,6 +646,8 @@
       warmupSec: 0,
       warmupChecks: {},
       sessionSec: 0,
+      planPreset: 'density',
+      planSteps: JSON.parse(JSON.stringify(PLAN_PRESETS.density.steps)),
       boulders: [],
       hangs: [],
       strength: []
@@ -555,6 +690,53 @@
       const m = Math.floor(sec / 60);
       const s = sec % 60;
       return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+    }
+
+    function applyPlanPreset(key) {
+      if (key === 'custom') {
+        togglePlanEditor(true);
+        return;
+      }
+      const preset = PLAN_PRESETS[key];
+      if (!preset) return;
+      state.planPreset = key;
+      state.planSteps = JSON.parse(JSON.stringify(preset.steps));
+      document.getElementById('sessionFocus').value = preset.focus;
+      save();
+      toast('Loaded plan: ' + preset.focus);
+    }
+
+    function togglePlanStep(idx) {
+      state.planSteps[idx].done = !state.planSteps[idx].done;
+      save();
+    }
+
+    function togglePlanEditor(forceOpen) {
+      const box = document.getElementById('planEditorBox');
+      const show = typeof forceOpen === 'boolean' ? forceOpen : box.style.display === 'none';
+      box.style.display = show ? 'block' : 'none';
+      if (show) {
+        document.getElementById('planEditorText').value = state.planSteps
+          .map(s => `${s.title} | ${s.desc}`).join('\n');
+      }
+    }
+
+    function saveCustomPlan() {
+      const lines = document.getElementById('planEditorText').value
+        .split('\n').map(l => l.trim()).filter(Boolean);
+      if (!lines.length) return;
+      state.planPreset = 'custom';
+      state.planSteps = lines.map((line, i) => {
+        const parts = line.split('|');
+        return {
+          title: parts[0].trim(),
+          desc: (parts[1] || '').trim(),
+          done: false
+        };
+      });
+      document.getElementById('planEditorBox').style.display = 'none';
+      save();
+      toast('Custom plan saved!');
     }
 
     function toggleTape() {
@@ -738,6 +920,10 @@
       const venue = document.getElementById('sessionVenue').value;
       const notes = document.getElementById('sessionNotes').value || 'None';
 
+      const pLines = state.planSteps.map(s =>
+        `- [${s.done ? 'x' : ' '}] ${s.title}`
+      ).join('\n');
+
       const bLines = state.boulders.slice().reverse().map(b =>
         `- [${b.time}] ${b.circuit} ${b.grade} | ${b.status} (${b.tries} tries) | ${b.style}`
       ).join('\n') || '- None';
@@ -756,6 +942,9 @@ Focus: ${focus}
 Duration: ${fmt(state.sessionSec)} | H-Tape Left PIPs: ${state.tapeOn ? 'YES' : 'NO'}
 Warm-Up: ${state.warmupDone ? 'Done' : 'In Progress'} (${fmt(state.warmupSec)})
 RPE: ${rpe}/10 | Left PIP Pain: ${pip}/10
+
+PLAN CHECKLIST:
+${pLines}
 
 BOULDERS (${state.boulders.length} total):
 ${bLines}
@@ -819,6 +1008,17 @@ ${notes}`;
       const wp = document.getElementById('warmupPill');
       wp.textContent = state.warmupDone ? `Warm-Up: Done (${fmt(state.warmupSec)})` : 'Warm-Up: Pending';
       wp.className = 'pill ' + (state.warmupDone ? 'done' : '');
+
+      document.getElementById('planPreset').value = state.planPreset || 'density';
+      document.getElementById('planStepsList').innerHTML = state.planSteps.map((s, i) => `
+        <div class="plan-step ${s.done ? 'checked' : ''}" onclick="togglePlanStep(${i})">
+          <div class="plan-check">${s.done ? '✓' : ''}</div>
+          <div>
+            <div class="plan-title">${s.title}</div>
+            ${s.desc ? `<div class="plan-desc">${s.desc}</div>` : ''}
+          </div>
+        </div>
+      `).join('');
 
       document.getElementById('boulderCount').textContent = state.boulders.length;
       document.getElementById('boulderList').innerHTML = state.boulders.length ? state.boulders.map((b, i) => `
