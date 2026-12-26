@@ -349,10 +349,8 @@
         <div class="rest-time" id="restClock">00:00</div>
       </div>
       <div class="rest-btns">
-        <button class="btn-sm" onclick="startRest(90)">1:30</button>
-        <button class="btn-sm" onclick="startRest(120)">2:00</button>
-        <button class="btn-sm primary" onclick="startRest(180)">3:00</button>
-        <button class="btn-sm" onclick="adjustRest(15)">+15s</button>
+        <button class="btn-sm primary" onclick="addRest(60)">+1 min</button>
+        <button class="btn-sm" onclick="addRest(30)">+30s</button>
         <button class="btn-sm danger" onclick="stopRest()">Stop</button>
       </div>
     </div>
@@ -898,11 +896,8 @@
       save();
     }
 
-    function startRest(sec) {
-      unlockAudio();
-      stopRest();
-      restRemaining = sec;
-      document.getElementById('restClock').textContent = fmt(restRemaining);
+    function runRestCountdown() {
+      if (restInterval) return;
       restInterval = setInterval(() => {
         restRemaining--;
         document.getElementById('restClock').textContent = fmt(Math.max(0, restRemaining));
@@ -914,9 +909,19 @@
       }, 1000);
     }
 
-    function adjustRest(delta) {
-      restRemaining = Math.max(0, restRemaining + delta);
+    function addRest(sec) {
+      unlockAudio();
+      restRemaining += sec;
       document.getElementById('restClock').textContent = fmt(restRemaining);
+      runRestCountdown();
+    }
+
+    function startRest(sec) {
+      unlockAudio();
+      stopRest();
+      restRemaining = sec;
+      document.getElementById('restClock').textContent = fmt(restRemaining);
+      runRestCountdown();
     }
 
     function stopRest() {
