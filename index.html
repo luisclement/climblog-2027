@@ -696,7 +696,40 @@
     let boulderRestInterval = null;
     let boulderRestRemaining = 0;
     let hangInterval = null;
-    let hangPhase = 'idle'; // 'idle' | 'prep' | 'hang' | 'rest' 
+    let hangPhase = 'idle'; // 'idle' | 'prep' | 'hang' | 'rest'
+    let wakeLockSentinel = null;
+    let sessionStartedAt = null;
+    let warmupStartedAt = null;
+    let hangPhaseEndsAt = null;
+    let hangPrepEndsAt = null;
+    let hangTargetDur = 25;
+    let boulderRestEndsAt = null;
+
+    async function requestWakeLock() {
+      try {
+        if ('wakeLock' in navigator && !wakeLockSentinel) {
+          wakeLockSentinel = await navigator.wakeLock.request('screen');
+          wakeLockSentinel.addEventListener('release', () => { wakeLockSentinel = null; });
+        }
+      } catch (e) {}
+    }
+
+    async function releaseWakeLock() {
+      try {
+        if (wakeLockSentinel) {
+          await wakeLockSentinel.release();
+          wakeLockSentinel = null;
+        }
+      } catch (e) {}
+    }
+
+    function syncWakeLock() {
+      if (sessionInterval || warmupInterval || hangInterval || boulderRestInterval) {
+        requestWakeLock();
+      } else {
+        releaseWakeLock();
+      }
+    }
 
     function save() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -867,16 +900,21 @@
       unlockAudio();
       const btn = document.getElementById('sessionTogglePill');
       if (sessionInterval) {
+        syncTimersFromClock();
         clearInterval(sessionInterval);
         sessionInterval = null;
+        sessionStartedAt = null;
         btn.textContent = 'Resume Session';
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        syncWakeLock();
       } else {
+        sessionStartedAt = Date.now();
         sessionInterval = setInterval(() => {
-          state.sessionSec++;
-          document.getElementById('sessionClock').textContent = fmt(state.sessionSec);
+          syncTimersFromClock();
           if (state.sessionSec % 10 === 0) localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        }, 1000);
+        }, 500);
         btn.textContent = 'Pause Session';
+        syncWakeLock();
       }
     }
 
@@ -885,26 +923,32 @@
         clearInterval(sessionInterval);
         sessionInterval = null;
       }
+      sessionStartedAt = null;
       state.sessionSec = 0;
       document.getElementById('sessionTogglePill').textContent = 'Start Session';
       save();
       toast('Training time reset to 00:00');
+      syncWakeLock();
     }
 
     function toggleWarmupTimer() {
       const btn = document.getElementById('warmupTimerBtn');
       if (warmupInterval) {
+        syncTimersFromClock();
         clearInterval(warmupInterval);
         warmupInterval = null;
+        warmupStartedAt = null;
         btn.textContent = 'Resume Warm-Up';
         save();
+        syncWakeLock();
       } else {
         if (!sessionInterval) toggleSessionTimer();
+        warmupStartedAt = Date.now();
         warmupInterval = setInterval(() => {
-          state.warmupSec++;
-          document.getElementById('warmupClock').textContent = fmt(state.warmupSec);
-        }, 1000);
+          syncTimersFromClock();
+        }, 500);
         btn.textContent = 'Pause Warm-Up';
+        syncWakeLock();
       }
     }
 
@@ -954,11 +998,13 @@
         clearInterval(boulderRestInterval);
         boulderRestInterval = null;
       }
+      boulderRestEndsAt = null;
       boulderRestRemaining = 0;
       const clock = document.getElementById('boulderRestClock');
       const status = document.getElementById('boulderRestStatus');
       if (clock) clock.textContent = fmt(boulderRestSec);
       if (status) status.textContent = 'READY (auto-starts on Log Boulder)';
+      syncWakeLock();
     }
 
     function startBoulderRest(sec) {
@@ -968,20 +1014,16 @@
       }
       const dur = typeof sec === 'number' ? sec : boulderRestSec;
       if (dur <= 0) return;
+      boulderRestEndsAt = Date.now() + dur * 1000;
       boulderRestRemaining = dur;
       const clock = document.getElementById('boulderRestClock');
       const status = document.getElementById('boulderRestStatus');
       if (clock) clock.textContent = fmt(boulderRestRemaining);
       if (status) status.textContent = 'RESTING BETWEEN BOULDERS...';
       boulderRestInterval = setInterval(() => {
-        boulderRestRemaining--;
-        if (clock) clock.textContent = fmt(Math.max(0, boulderRestRemaining));
-        if (boulderRestRemaining <= 0) {
-          stopBoulderRest();
-          playStartCue();
-          toast('Boulder Rest Complete — Go!');
-        }
-      }, 1000);
+        syncTimersFromClock();
+      }, 500);
+      syncWakeLock();
     }
 
     function startBoulderRestManual() {
@@ -1034,12 +1076,15 @@
         hangInterval = null;
       }
       hangPhase = 'idle';
+      hangPrepEndsAt = null;
+      hangPhaseEndsAt = null;
       const target = Number(document.getElementById('hangDuration').value) || 25;
       const clock = document.getElementById('hangClock');
       const status = document.getElementById('hangStatus');
       clock.style.color = 'var(--accent)';
       clock.textContent = target.toFixed(1) + 's';
       status.textContent = 'STOPPED — READY (3s countdown lead-in)';
+      syncWakeLock();
     }
 
     function startHangTimer() {
@@ -1050,10 +1095,11 @@
         hangInterval = null;
       }
       playClick();
-      const target = Number(document.getElementById('hangDuration').value) || 25;
+      const now = Date.now();
+      hangTargetDur = Number(document.getElementById('hangDuration').value) || 25;
       hangPhase = 'prep';
-      let t = 3.0;
-      let lastCountdownSec = 3;
+      hangPrepEndsAt = now + 3000;
+      hangPhaseEndsAt = null;
       const clock = document.getElementById('hangClock');
       const status = document.getElementById('hangStatus');
       status.textContent = 'GET READY... 3';
@@ -1061,59 +1107,105 @@
       clock.textContent = '3.0s';
 
       hangInterval = setInterval(() => {
-        if (hangPhase === 'prep' || hangPhase === 'hang') {
-          t = Math.round((t - 0.1) * 10) / 10;
-          clock.textContent = Math.max(0, t).toFixed(1) + 's';
-          if (hangPhase === 'prep') {
-            const secLeft = Math.ceil(t);
-            if (secLeft > 0 && secLeft < lastCountdownSec) {
-              lastCountdownSec = secLeft;
-              status.textContent = 'GET READY... ' + secLeft;
-            }
+        syncTimersFromClock();
+      }, 100);
+      syncWakeLock();
+    }
+
+    function syncTimersFromClock() {
+      const now = Date.now();
+
+      if (sessionInterval && sessionStartedAt) {
+        const delta = Math.max(0, Math.floor((now - sessionStartedAt) / 1000));
+        if (delta > 0) {
+          state.sessionSec += delta;
+          sessionStartedAt += delta * 1000;
+          document.getElementById('sessionClock').textContent = fmt(state.sessionSec);
+        }
+      }
+
+      if (warmupInterval && warmupStartedAt) {
+        const delta = Math.max(0, Math.floor((now - warmupStartedAt) / 1000));
+        if (delta > 0) {
+          state.warmupSec += delta;
+          warmupStartedAt += delta * 1000;
+          document.getElementById('warmupClock').textContent = fmt(state.warmupSec);
+        }
+      }
+
+      if (boulderRestInterval && boulderRestEndsAt) {
+        boulderRestRemaining = Math.max(0, Math.ceil((boulderRestEndsAt - now) / 1000));
+        const clock = document.getElementById('boulderRestClock');
+        if (clock) clock.textContent = fmt(boulderRestRemaining);
+        if (boulderRestRemaining <= 0) {
+          stopBoulderRest();
+          playStartCue();
+          toast('Boulder Rest Complete — Go!');
+        }
+      }
+
+      if (hangInterval) {
+        const clock = document.getElementById('hangClock');
+        const status = document.getElementById('hangStatus');
+        if (hangPhase === 'prep' && hangPrepEndsAt) {
+          const remMs = hangPrepEndsAt - now;
+          if (remMs > 0) {
+            const remSec = remMs / 1000;
+            clock.textContent = remSec.toFixed(1) + 's';
+            status.textContent = 'GET READY... ' + Math.max(1, Math.ceil(remSec));
+          } else {
+            hangPhase = 'hang';
+            hangPrepEndsAt = null;
+            hangPhaseEndsAt = now + hangTargetDur * 1000;
+            status.textContent = 'HANG NOW!';
+            clock.style.color = '#22c55e';
+            clock.textContent = hangTargetDur.toFixed(1) + 's';
+            playStartCue();
           }
-          if (t <= 0) {
-            if (hangPhase === 'prep') {
-              hangPhase = 'hang';
-              t = target;
-              status.textContent = 'HANG NOW!';
-              clock.style.color = '#22c55e';
-              clock.textContent = target.toFixed(1) + 's';
-              playStartCue();
+        } else if (hangPhase === 'hang' && hangPhaseEndsAt) {
+          const remMs = hangPhaseEndsAt - now;
+          if (remMs > 0) {
+            clock.textContent = (remMs / 1000).toFixed(1) + 's';
+          } else {
+            playStopCue();
+            logHangManual();
+            if (hangRestSec > 0) {
+              hangPhase = 'rest';
+              hangPhaseEndsAt = now + hangRestSec * 1000;
+              status.textContent = 'RESTING (tap Start Hang Timer to skip)';
+              clock.style.color = 'var(--accent)';
+              clock.textContent = fmt(hangRestSec);
             } else {
-              // Hang finished -> play Pac-Man stop cue, log set, and auto-start rest on the big screen
-              playStopCue();
-              logHangManual();
-              if (hangRestSec > 0) {
-                hangPhase = 'rest';
-                t = hangRestSec;
-                status.textContent = 'RESTING (tap Start Hang Timer to skip)';
-                clock.style.color = 'var(--accent)';
-                clock.textContent = fmt(Math.ceil(t));
-              } else {
-                clearInterval(hangInterval);
-                hangInterval = null;
-                hangPhase = 'idle';
-                clock.style.color = 'var(--accent)';
-                status.textContent = 'SET COMPLETE!';
-              }
+              stopHangTimer();
+              status.textContent = 'SET COMPLETE!';
             }
           }
-        } else if (hangPhase === 'rest') {
-          t = Math.round((t - 0.1) * 10) / 10;
-          clock.textContent = fmt(Math.max(0, Math.ceil(t)));
-          if (t <= 0) {
+        } else if (hangPhase === 'rest' && hangPhaseEndsAt) {
+          const remMs = hangPhaseEndsAt - now;
+          if (remMs > 0) {
+            clock.textContent = fmt(Math.ceil(remMs / 1000));
+          } else {
             clearInterval(hangInterval);
             hangInterval = null;
             hangPhase = 'idle';
+            hangPhaseEndsAt = null;
             clock.style.color = '#22c55e';
-            clock.textContent = target.toFixed(1) + 's';
+            clock.textContent = hangTargetDur.toFixed(1) + 's';
             status.textContent = 'REST COMPLETE — READY FOR NEXT SET!';
             playStartCue();
             toast('Rest Complete — Ready!');
+            syncWakeLock();
           }
         }
-      }, 100);
+      }
     }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        syncTimersFromClock();
+        syncWakeLock();
+      }
+    });
 
     function logHangManual() {
       const mode = document.getElementById('hangLoadMode').value;
