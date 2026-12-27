@@ -537,8 +537,9 @@
 
         <div class="grid-2">
           <button class="btn btn-green" style="margin-top:0;" onclick="startHangTimer()">Start Hang Timer</button>
-          <button class="btn btn-outline" style="margin-top:0;" onclick="logHangManual()">Log Set Manually</button>
+          <button class="btn btn-outline" style="margin-top:0;color:#fca5a5;border-color:#7f1d1d;" onclick="stopHangTimer()">Stop Timer</button>
         </div>
+        <button class="btn btn-outline" style="margin-top:8px;" onclick="logHangManual()">Log Set Manually</button>
       </div>
 
       <div class="card">
@@ -898,6 +899,7 @@
         btn.textContent = 'Resume Warm-Up';
         save();
       } else {
+        if (!sessionInterval) toggleSessionTimer();
         warmupInterval = setInterval(() => {
           state.warmupSec++;
           document.getElementById('warmupClock').textContent = fmt(state.warmupSec);
@@ -960,7 +962,10 @@
     }
 
     function startBoulderRest(sec) {
-      stopBoulderRest();
+      if (boulderRestInterval) {
+        clearInterval(boulderRestInterval);
+        boulderRestInterval = null;
+      }
       const dur = typeof sec === 'number' ? sec : boulderRestSec;
       if (dur <= 0) return;
       boulderRestRemaining = dur;
@@ -1001,6 +1006,7 @@
     }
 
     function addBoulder() {
+      unlockAudio();
       const item = {
         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         circuit: selectedCircuit,
@@ -1011,13 +1017,29 @@
       };
       state.boulders.unshift(item);
       save();
-      startBoulderRest(boulderRestSec);
+      if (boulderRestSec > 0) {
+        startBoulderRest(boulderRestSec);
+      }
       toast(`Logged ${item.circuit} ${item.grade} (${item.status})`);
     }
 
     function deleteItem(type, idx) {
       state[type].splice(idx, 1);
       save();
+    }
+
+    function stopHangTimer() {
+      if (hangInterval) {
+        clearInterval(hangInterval);
+        hangInterval = null;
+      }
+      hangPhase = 'idle';
+      const target = Number(document.getElementById('hangDuration').value) || 25;
+      const clock = document.getElementById('hangClock');
+      const status = document.getElementById('hangStatus');
+      clock.style.color = 'var(--accent)';
+      clock.textContent = target.toFixed(1) + 's';
+      status.textContent = 'STOPPED — READY (3s countdown lead-in)';
     }
 
     function startHangTimer() {
