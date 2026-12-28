@@ -143,6 +143,14 @@
       justify-content: space-between;
       align-items: center;
     }
+    .sub-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--accent);
+      margin: 12px 0 6px;
+    }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
     label { display: block; font-size: 12px; color: var(--muted); margin: 8px 0 4px; font-weight: 600; }
@@ -204,8 +212,8 @@
       background: var(--card-2);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 12px;
-      margin-top: 8px;
+      padding: 11px 12px;
+      margin-top: 7px;
       display: flex;
       align-items: flex-start;
       gap: 10px;
@@ -236,7 +244,7 @@
     }
     .plan-title {
       font-weight: 800;
-      font-size: 14px;
+      font-size: 13.5px;
       color: var(--text);
     }
     .plan-step.checked .plan-title {
@@ -244,10 +252,10 @@
       color: var(--muted);
     }
     .plan-desc {
-      font-size: 12.5px;
+      font-size: 12px;
       color: var(--muted);
-      margin-top: 3px;
-      line-height: 1.4;
+      margin-top: 2px;
+      line-height: 1.38;
     }
     .guardrail-box {
       background: rgba(245, 158, 11, 0.12);
@@ -361,24 +369,54 @@
   </header>
 
   <main>
-    <!-- TAB 1: TODAY'S PLAN SUMMARY -->
+    <!-- TAB 1: TODAY'S PLAN SUMMARY (FULL 2027 MACROCYCLE) -->
     <section id="tab-plan" class="section active">
       <div class="card">
         <h2>
-          <span>Today's Plan</span>
+          <span>Today's Plan (2027)</span>
           <button class="btn-sm" onclick="togglePlanEditor()">Edit / Paste</button>
         </h2>
-        <label style="margin-top:0;">Quick Load Phase 1 Preset</label>
+        <label style="margin-top:0;">Select 2027 Macrocycle Session</label>
         <select id="planPreset" onchange="applyPlanPreset(this.value)">
-          <option value="density">P1 Base — Density Hangs & Technique</option>
-          <option value="arc">P1 Base — ARC + Antagonist & Core</option>
-          <option value="fun">P1 Base — Fun Project Window + Volume</option>
-          <option value="rock">Weekend Real Rock Swap (Open-Hand)</option>
-          <option value="custom">Custom / Pasted Plan</option>
+          <optgroup label="Phase 0: Post-Comp Reset">
+            <option value="p0_reset">P0 Reset — Active Recovery &amp; Easy ARC</option>
+          </optgroup>
+          <optgroup label="Phase 1: Base (Dec 21 – Feb 14)">
+            <option value="density">P1 Base — Density Hangs &amp; Technique</option>
+            <option value="arc">P1 Base — ARC + Antagonist &amp; Core</option>
+            <option value="fun">P1 Base — Fun Project Window + Base Volume</option>
+          </optgroup>
+          <optgroup label="Phase 2: Max Strength (Feb 15 – Apr 11)">
+            <option value="p2_limit">P2 Strength — Limit Bouldering + Weighted Pulls</option>
+            <option value="p2_maxhang">P2 Strength — Max Hangs (10s) + Weighted Pulls</option>
+          </optgroup>
+          <optgroup label="Phase 3: Power &amp; Anaerobic (Apr 12 – Jun 6)">
+            <option value="p3_emom">P3 Power — EMOM Boulder Circuits</option>
+            <option value="p3_4x4">P3 Power — 4×4s &amp; Dynamic / Coordination</option>
+            <option value="p3_maint">P3 Power — Finger Maint. (3×10s) + Fun Project</option>
+          </optgroup>
+          <optgroup label="Phase 4: Summer Hybrid (Jun 7 – Aug 15)">
+            <option value="p4_aerobic">P4 Summer — 30-Move Circuits / Aerobic Power</option>
+            <option value="p4_maint">P4 Summer — Strength Maintenance (Hangs + Pulls)</option>
+          </optgroup>
+          <optgroup label="Phase 5: Pre-Comp Peak (Aug 16 – Oct 10)">
+            <option value="p5_peak">P5 Peak — Max Hangs (+14–16 kg) &amp; 7B/7B+ Limit</option>
+            <option value="p5_comp4x4">P5 Peak — 4 min ON / 4 min OFF Comp Power</option>
+          </optgroup>
+          <optgroup label="Phase 6: Specificity &amp; Taper (Oct 11 – Nov)">
+            <option value="p6_sim">P6 Comp — 8-Boulder / Scramble Comp Sim</option>
+            <option value="p6_taper">P6 Taper — Crisp Flash &amp; Activation</option>
+          </optgroup>
+          <optgroup label="Universal / Cross-Phase">
+            <option value="rock">Real Rock Weekend Swap (Outdoor)</option>
+            <option value="active_rec">Active Recovery / Off-Wall Touchpoint</option>
+            <option value="deload">Deload Week Session (~50% Volume)</option>
+            <option value="custom">Custom / Pasted Plan</option>
+          </optgroup>
         </select>
 
         <div class="guardrail-box" id="planGuardrail">
-          <strong>Guardrails:</strong> H-tape both left middle &amp; ring PIPs. Strict Open-Hand / 3-Finger Drag only. Bail immediately if PIP &gt; 1/10.
+          <strong>Guardrails (Stage A):</strong> H-tape both left middle &amp; ring PIPs. Strict Open-Hand / 3-Finger Drag only. Bail immediately if PIP &gt; 1/10.
         </div>
 
         <div id="planStepsList"></div>
@@ -394,27 +432,29 @@
       </div>
     </section>
 
-    <!-- TAB: WARM-UP -->
+    <!-- TAB 2: WARM-UP -->
     <section id="tab-warmup" class="section">
       <div class="card">
         <h2>
-          <span>Warm-Up</span>
+          <span>Warm-Up Timer</span>
           <span id="warmupClock" style="color:var(--accent);font-variant-numeric:tabular-nums;">00:00</span>
         </h2>
         <div class="grid-2">
           <button class="btn btn-outline" style="margin-top:0;" id="warmupTimerBtn" onclick="toggleWarmupTimer()">Start Warm-Up Timer</button>
           <button class="btn btn-green" style="margin-top:0;" onclick="toggleWarmupDone()">Mark Complete</button>
         </div>
-        <div class="pill-row" style="margin-top:10px;">
-          <button class="pill" onclick="toggleCheck(this, 'mobility')">Mobility</button>
-          <button class="pill" onclick="toggleCheck(this, 'extensors')">Extensors 2×15</button>
-          <button class="pill" onclick="toggleCheck(this, 'greens')">Easy Greens</button>
-        </div>
       </div>
 
+      <div class="card">
+        <h2>
+          <span>Warm-Up Checklist</span>
+          <span id="warmupCheckCount" style="color:var(--muted);font-size:13px;">0 / 8</span>
+        </h2>
+        <div id="warmupChecklist"></div>
+      </div>
     </section>
 
-    <!-- TAB 2: BOULDERS -->
+    <!-- TAB 3: BOULDERS & CIRCUITS -->
     <section id="tab-boulders" class="section">
       <div class="card">
         <h2>Log Boulder</h2>
@@ -440,6 +480,7 @@
             <select id="boulderStatus" onchange="syncTries()">
               <option value="Flash">Flash (1 try)</option>
               <option value="Sent">Sent</option>
+              <option value="Zone Only">Zone Only (Comp)</option>
               <option value="Attempted (DNF)">Attempted (DNF)</option>
             </select>
           </div>
@@ -457,7 +498,9 @@
               <option>Volumes / Slab</option>
               <option>Pinches / Jugs</option>
               <option>Compression / Roof</option>
-              <option>⚠️ Half-Crimp / Edge</option>
+              <option>Dynamic / Dyno / Coord</option>
+              <option>Rounded Half-Crimp (Stage B)</option>
+              <option>⚠️ Sharp Crimp / Pocket</option>
             </select>
           </div>
         </div>
@@ -481,15 +524,56 @@
       </div>
 
       <div class="card">
-        <h2>Session Boulders <span id="boulderCount" style="color:var(--muted);font-size:13px;">0</span></h2>
+        <h2>Log Circuit / ARC / Comp Block</h2>
+        <div class="grid-2">
+          <div>
+            <label>Block Type</label>
+            <select id="circuitType" onchange="syncCircuitDefaults()">
+              <option value="ARC Continuous">ARC Continuous</option>
+              <option value="EMOM Boulders">EMOM Boulders</option>
+              <option value="4×4 Circuit">4×4 Circuit</option>
+              <option value="30-Move Circuit">30-Move Circuit</option>
+              <option value="Comp Round (4m ON/4m OFF)">Comp Round (4m ON/4m OFF)</option>
+              <option value="Comp Simulation (8-Boulder / Scramble)">Comp Simulation</option>
+            </select>
+          </div>
+          <div>
+            <label>Circuit / Grade</label>
+            <input type="text" id="circuitGrade" value="Greens (5A–5C)" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label>Sets / Duration</label>
+            <input type="text" id="circuitVolume" value="2×15 min" />
+          </div>
+          <div>
+            <label>Rest / RPE</label>
+            <input type="text" id="circuitRest" value="5 min rest • RPE 4–5" />
+          </div>
+        </div>
+        <button class="btn btn-outline" onclick="addCircuitBlock()">+ Log Circuit / Block</button>
+      </div>
+
+      <div class="card">
+        <h2>Session Boulders &amp; Blocks <span id="boulderCount" style="color:var(--muted);font-size:13px;">0</span></h2>
+        <div id="circuitList"></div>
         <div id="boulderList"><div class="log-meta">No boulders logged yet.</div></div>
       </div>
     </section>
 
-    <!-- TAB 3: FINGER HANGS -->
+    <!-- TAB 4: FINGER HANGS -->
     <section id="tab-hangs" class="section">
       <div class="card">
-        <h2>Fingerboard / Density Hangs</h2>
+        <h2>Fingerboard Hangs</h2>
+        <label style="margin-top:0;">Hang Protocol</label>
+        <select id="hangProtocol" onchange="syncHangProtocol()">
+          <option value="Density Hang">Density Hang (25–30s, P1 Base)</option>
+          <option value="Max Hang (10s)">Max Hang (10s, P2/P5 Strength)</option>
+          <option value="Maint. Hang (3×10s)">Maintenance Hang (10s, P3/P4)</option>
+          <option value="Warm-Up / Activation">Warm-Up / Activation Hang (12–15s)</option>
+        </select>
+
         <div class="grid-2">
           <div>
             <label>Edge Size</label>
@@ -505,7 +589,8 @@
             <select id="hangGrip">
               <option>Open-Hand / 3FD</option>
               <option>4-Finger Open</option>
-              <option>⚠️ Half-Crimp</option>
+              <option>Rounded Half-Crimp (Stage B)</option>
+              <option>⚠️ Strict Half-Crimp</option>
             </select>
           </div>
         </div>
@@ -548,18 +633,35 @@
       </div>
     </section>
 
-    <!-- TAB 4: STRENGTH & CORE -->
+    <!-- TAB 5: STRENGTH, CORE & OFF-WALL -->
     <section id="tab-strength" class="section">
       <div class="card">
-        <h2>Strength &amp; Core</h2>
+        <h2>
+          <span>Strength, Core &amp; Off-Wall Checklist</span>
+          <span id="strCheckCount" style="color:var(--muted);font-size:13px;">0 done</span>
+        </h2>
+        <div id="strengthChecklist"></div>
+      </div>
+
+      <div class="card">
+        <h2>Log Weighted / Custom Set</h2>
         <label>Exercise</label>
-        <select id="strExercise">
-          <option>Pull-Ups</option>
+        <select id="strExercise" onchange="syncStrDefaults()">
+          <option>Pull-Ups (BW / Light)</option>
+          <option>Weighted Pull-Ups</option>
+          <option>1RM Weighted Pull-Up Test</option>
+          <option>Scapular Pull-Ups</option>
           <option>Front-Lever Tuck Hold</option>
           <option>Hollow-Body Hold</option>
-          <option>Scap Pull-Ups</option>
-          <option>Band Pull-Aparts / Extensors</option>
-          <option>Push-Ups</option>
+          <option>Hollow-Body Rocks</option>
+          <option>Side Planks</option>
+          <option>Push-Ups (Antagonist)</option>
+          <option>Band Rows</option>
+          <option>Band Pull-Aparts / Ext. Rotations</option>
+          <option>Band Y-T-Ws</option>
+          <option>Finger Extensor Bands</option>
+          <option>Walk / Light e-MTB Spin</option>
+          <option>Mobility Flow (Hip/Thoracic/Shoulder)</option>
         </select>
         <div class="grid-2">
           <div>
@@ -567,20 +669,20 @@
             <input type="text" id="strVolume" value="3×5" />
           </div>
           <div>
-            <label>Load</label>
+            <label>Load / Detail</label>
             <input type="text" id="strLoad" value="BW" />
           </div>
         </div>
-        <button class="btn btn-primary" onclick="addStrength()">+ Log Strength / Core</button>
+        <button class="btn btn-primary" onclick="addStrength()">+ Log Detailed Set</button>
       </div>
 
       <div class="card">
-        <h2>Logged Strength <span id="strCount" style="color:var(--muted);font-size:13px;">0</span></h2>
-        <div id="strList"><div class="log-meta">No strength sets logged yet.</div></div>
+        <h2>Logged Sets <span id="strCount" style="color:var(--muted);font-size:13px;">0</span></h2>
+        <div id="strList"><div class="log-meta">No detailed sets logged yet.</div></div>
       </div>
     </section>
 
-    <!-- TAB 5: FINISH & EXPORT -->
+    <!-- TAB 6: FINISH & EXPORT -->
     <section id="tab-export" class="section">
       <div class="card">
         <h2>Post-Session Check-In</h2>
@@ -603,11 +705,12 @@
             <label>Indoor / Outdoor</label>
             <select id="sessionVenue">
               <option>Indoor</option>
-              <option>Outdoor</option>
+              <option>Outdoor (Real Rock)</option>
+              <option>Off-Wall / Active Recovery</option>
             </select>
           </div>
         </div>
-        <label>Notes (skin, energy, hard tries)</label>
+        <label>Notes (skin, energy, hard tries, morning PIP)</label>
         <textarea id="sessionNotes" rows="3" placeholder="e.g. 4th hang set felt hard; PIPs 0/10"></textarea>
 
         <button class="btn btn-green" onclick="copyCoachReport()">Copy Coach Report (Paste to Gemini)</button>
@@ -636,18 +739,84 @@
   <script>
     const STORAGE_KEY = 'lc_coach_climblog_state_v2';
 
+    const WARMUP_ITEMS = [
+      { id: 'tape', title: 'H-Tape Left Middle & Ring PIPs', desc: 'Restrict flexion past 90° before touching any hold' },
+      { id: 'mobility', title: 'Shoulder, Thoracic & Hip Mobility', desc: '5–10 min joint circles, leg swings, wrist prep' },
+      { id: 'pullaparts', title: 'Band Pull-Aparts & Ext. Rotations', desc: '2×15 controlled reps for rotator cuff & scapulae' },
+      { id: 'ytw', title: 'Band Y-T-Ws / Scapular Activation', desc: '2×12–15 light band or bar scap pulls' },
+      { id: 'extensors', title: 'Finger Extensor Bands', desc: '2×15–20 full controlled openings' },
+      { id: 'wu_hangs', title: 'Progressive Warm-Up Hangs', desc: '3–4×10–15s easy open-hand on 20–25 mm edge' },
+      { id: 'greens', title: 'Easy Greens (5A–5C)', desc: '4–6 boulders or easy traverse, open-hand flow' },
+      { id: 'blues', title: 'Warm-Up Blues (6A–6B)', desc: '1–3 smooth boulders with silent-feet focus' }
+    ];
+
+    const STRENGTH_CHECKLIST_GROUPS = [
+      {
+        group: 'Pulling & Scapulae',
+        items: [
+          { id: 'pullups_bw', title: 'Pull-Ups (BW / Light)', desc: '3×5 controlled reps, 2–3 min rest' },
+          { id: 'pullups_wt', title: 'Weighted Pull-Ups', desc: '3×4–5 @ +kg (2027 Target: +30–32 kg 1RM)' },
+          { id: 'scap_pulls', title: 'Scapular Pull-Ups', desc: '2–3×15 straight-arm depressions' }
+        ]
+      },
+      {
+        group: 'Core (Stop 4+ Days Before Comp)',
+        items: [
+          { id: 'fl_tuck', title: 'Front-Lever Tuck Holds', desc: '3×12–15s crisp neural tension' },
+          { id: 'hollow_hold', title: 'Hollow-Body Holds', desc: '3×25s lower back glued to floor' },
+          { id: 'hollow_rocks', title: 'Hollow-Body Rocks', desc: '2–3×10 controlled rocks' },
+          { id: 'side_planks', title: 'Side Planks', desc: '2×30s per side' }
+        ]
+      },
+      {
+        group: 'Antagonist & Finger Prehab',
+        items: [
+          { id: 'pushups', title: 'Push-Ups', desc: '3×10–15 full range antagonist push' },
+          { id: 'band_rows', title: 'Band Rows', desc: '3×12 mid-back balance' },
+          { id: 'band_rot', title: 'Band Pull-Aparts / Ext. Rotations', desc: '3×15 shoulder prehab' },
+          { id: 'ext_prehab', title: 'Finger Extensor Bands', desc: '2–3×20 openings' }
+        ]
+      },
+      {
+        group: 'Off-Wall Active Recovery (No 2+ Passive Days)',
+        items: [
+          { id: 'cardio_rec', title: 'Brisk Walk / Light e-MTB Spin', desc: '20–30 min easy aerobic blood flow, zero grip load' },
+          { id: 'mob_rec', title: 'Full Mobility Flow', desc: '15–20 min hip, hamstring, thoracic & shoulder mobility' }
+        ]
+      }
+    ];
+
+    const STAGE_A_GUARD = '<strong>Guardrails (Stage A — Phases 0–1):</strong> H-tape both left middle &amp; ring PIPs. Strict Open-Hand / 3-Finger Drag only (slopers, volumes, pinches, slabs). Zero half-crimps. Bail if PIP &gt; 1/10.';
+    const STAGE_B_GUARD = '<strong>Guardrails (Stage B — Phase 2+):</strong> H-tape left PIPs on hard sessions. Rounded half-crimp OK ONLY if PIP has been 0/10 for 4+ weeks. Avoid sharp micro-crimps until Phase 5. Bail if PIP &gt; 1/10.';
+    const TAPER_GUARD = '<strong>Guardrails (Phase 6 Taper / Comp):</strong> Protect skin &amp; PIPs. Drop fingerboard 3 wks out; stop off-wall core 4+ days before comp. Walk away fresh—zero junk volume.';
+    const REC_GUARD = '<strong>Active-Cadence Rule (Age 57):</strong> Never stack 2+ passive couch days. Keep joints lubricated with 20–30 min easy movement &amp; bands while protecting the 48h+ hard finger recovery window.';
+
     const PLAN_PRESETS = {
+      p0_reset: {
+        focus: 'P0 Reset — Active Recovery & Easy ARC',
+        guardrail: STAGE_A_GUARD,
+        hangRest: 180, boulderRest: 90, venue: 'Indoor',
+        steps: [
+          { title: '1. Warm-Up (15 min)', desc: 'H-tape PIPs, mobility + 2×20 extensor bands, easy Greens.', done: false },
+          { title: '2. Early Re-Entry ARC (2×10 min)', desc: 'Continuous Greens (5A–5C), strict open-hand, RPE 4–5, 5 min rest.', done: false },
+          { title: '3. Movement Drills (10 min)', desc: 'Silent-feet precision drills on Blue (6A) slabs & volumes. 45 min total cap.', done: false }
+        ]
+      },
       density: {
         focus: 'P1 Base — Density Hangs & Technique',
+        guardrail: STAGE_A_GUARD,
+        hangRest: 180, boulderRest: 120, venue: 'Indoor',
         steps: [
-          { title: '1. Warm-Up (~15 min)', desc: '5 min mobility, band pull-aparts, extensors 2×15 -> 10 min easy Greens (5A–5C) into 1–2 Blues.', done: false },
-          { title: '2. Density Hangs (~15 min)', desc: '20–25 mm edge, strict Open-Hand / 3FD. 4×25s @ BW, 3 min full rest. Stop if PIP > 1/10.', done: false },
+          { title: '1. Warm-Up (~15 min)', desc: 'Mobility, band pull-aparts, extensors 2×15 -> easy Greens (5A–5C) into 1–2 Blues.', done: false },
+          { title: '2. Density Hangs (~15 min)', desc: '20–25 mm edge, strict Open-Hand / 3FD. 4×25–30s @ BW to +6 kg, 3 min full rest. 0/10 pain.', done: false },
           { title: '3. Open-Hand Technique (30 min)', desc: 'Blues (6A–6B+) only on slopers, volumes, pinches, slabs. Silent feet, RPE ≤ 6.5, no limit detours.', done: false },
-          { title: '4. Strength & Core (~10 min)', desc: 'Pull-Ups 3×5 @ BW (2–3 min rest) + optional Front-Lever tuck or Hollow-Body primer.', done: false }
+          { title: '4. Strength & Core (~10 min)', desc: 'Pull-Ups 3×5 @ BW/light (2–3 min rest) + optional Front-Lever tuck or Hollow-Body primer.', done: false }
         ]
       },
       arc: {
         focus: 'P1 Base — ARC + Antagonist & Core',
+        guardrail: STAGE_A_GUARD,
+        hangRest: 180, boulderRest: 120, venue: 'Indoor',
         steps: [
           { title: '1. Warm-Up (~15 min)', desc: 'H-tape PIPs, shoulder/wrist mobility, extensor bands 2×15, easy Greens.', done: false },
           { title: '2. Continuous ARC (2×15 min)', desc: 'Greens (5A–5C) + easy Blues, open-hand only, RPE 4–5, 5 min rest between sets. Cap at 60 min total.', done: false },
@@ -655,43 +824,195 @@
         ]
       },
       fun: {
-        focus: 'P1 Base — Fun Project Window + Volume',
+        focus: 'P1 Base — Fun Project Window + Base Volume',
+        guardrail: STAGE_A_GUARD,
+        hangRest: 180, boulderRest: 240, venue: 'Indoor',
         steps: [
-          { title: '1. Warm-Up (~15 min)', desc: 'H-tape PIPs, mobility + extensors 2×15, Greens into 2–3 smooth Blues.', done: false },
-          { title: '2. Fun Project Window (15–20 min)', desc: '1–2 PIP-safe harder Red (7A) or accessible Black (7A+) on slopers/volumes/slabs. Max 4–6 total tries fresh.', done: false },
-          { title: '3. Easy Open-Hand Volume (25 min)', desc: '6–8 Greens & Blues (5C–6B+), smooth flow, RPE ≤ 6.', done: false },
-          { title: '4. Prehab Finish (5 min)', desc: 'Scap pull-ups 2×15 + light extensor openings.', done: false }
+          { title: '1. Warm-Up (~15 min)', desc: 'H-tape PIPs, mobility + extensors 2×15, Greens into 2 Blues.', done: false },
+          { title: '2. Fun Project Window (20–25 min fresh)', desc: '1–2 PIP-safe harder Red (7A) or accessible Black (7A+) on slopers/volumes/slabs. Max 4–6 tries, 4–5 min rest.', done: false },
+          { title: '3. Base Volume (30 min)', desc: '8–10 Blues (plus upper Greens, 5C–6B+), precision footwork, RPE ≤ 6.5.', done: false },
+          { title: '4. Core / Prehab (5–10 min)', desc: 'Hollow-Body 3×25s + scap pull-ups 2×15 + extensors.', done: false }
+        ]
+      },
+      p2_limit: {
+        focus: 'P2 Strength — Limit Bouldering + Weighted Pulls',
+        guardrail: STAGE_B_GUARD,
+        hangRest: 180, boulderRest: 270, venue: 'Indoor',
+        steps: [
+          { title: '1. Thorough Warm-Up (15–20 min)', desc: 'Mobility, bands, extensors, Greens -> Blues -> 1–2 easy Reds.', done: false },
+          { title: '2. Limit Bouldering (35–40 min)', desc: 'Hard Red to Black (6C+–7B). Strict cap: 6–8 high-quality tries, 4–5 min full rest. Stop while fresh.', done: false },
+          { title: '3. Weighted Pull-Ups (15 min)', desc: '3×4–5 reps @ heavy load (3 min rest), progressing toward +30–32 kg 1RM.', done: false },
+          { title: '4. Heavy Core (10 min)', desc: 'Front-Lever progressions 3–4×12–15s + Hollow-Body rocks 2×10.', done: false }
+        ]
+      },
+      p2_maxhang: {
+        focus: 'P2 Strength — Max Hangs (10s) + Weighted Pulls',
+        guardrail: STAGE_B_GUARD,
+        hangRest: 180, boulderRest: 180, venue: 'Indoor',
+        steps: [
+          { title: '1. Thorough Warm-Up (15–20 min)', desc: 'Mobility, bands, progressive warm-up hangs (BW -> sub-max), Greens & Blues.', done: false },
+          { title: '2. Max Hangs — 18–20 mm (20 min)', desc: '5–6 sets × 10s @ +kg (3 min full rest). PIP-gated: open-hand or rounded half-crimp only if 0/10 pain.', done: false },
+          { title: '3. Weighted Pull-Ups (15 min)', desc: '3×4–5 reps @ +kg (3 min rest).', done: false },
+          { title: '4. Sub-Max Wall / Core (15 min)', desc: 'Easy Blue/Red technique flow + Front-Lever / Hollow-Body.', done: false }
+        ]
+      },
+      p3_emom: {
+        focus: 'P3 Power — EMOM Boulder Circuits',
+        guardrail: STAGE_B_GUARD,
+        hangRest: 180, boulderRest: 240, venue: 'Indoor',
+        steps: [
+          { title: '1. Warm-Up (15 min)', desc: 'Mobility, bands, Greens -> 2–3 Blues.', done: false },
+          { title: '2. Optional Fun Project (15 min fresh)', desc: '1–2 harder Red / Black (7A–7A+) boulders, max 4 tries before circuits.', done: false },
+          { title: '3. EMOM Anaerobic Circuits (30 min)', desc: 'Pick 4–6 Blue/Red boulders (6B–6C+). Climb 1 boulder at top of every minute. 3–4 sets, 3–5 min rest between sets.', done: false },
+          { title: '4. Cool-Down & Prehab (5 min)', desc: 'Easy Greens + extensor bands 2×20.', done: false }
+        ]
+      },
+      p3_4x4: {
+        focus: 'P3 Power — 4×4s & Dynamic / Coordination',
+        guardrail: STAGE_B_GUARD,
+        hangRest: 180, boulderRest: 240, venue: 'Indoor',
+        steps: [
+          { title: '1. Warm-Up (15 min)', desc: 'Mobility, bands, Greens -> Blues.', done: false },
+          { title: '2. Dynamic & Coordination (20 min)', desc: 'Volumes, dynos, roofs, modern comp movement on Red/Black.', done: false },
+          { title: '3. Blue / Easy-Red 4×4s (25 min)', desc: '4 boulders back-to-back × 4 sets, 4–5 min full rest between sets.', done: false },
+          { title: '4. Antagonist & Core (10 min)', desc: 'Push-ups 3×12 + Hollow-Body 3×25s.', done: false }
+        ]
+      },
+      p3_maint: {
+        focus: 'P3 Power — Finger Maint. (3×10s) + Fun Project',
+        guardrail: STAGE_B_GUARD,
+        hangRest: 180, boulderRest: 240, venue: 'Indoor',
+        steps: [
+          { title: '1. Warm-Up (15 min)', desc: 'Mobility, bands, progressive warm-up hangs, Greens & Blues.', done: false },
+          { title: '2. Finger Maintenance (12 min)', desc: '1×/wk 3×10s Max Hangs on 18–20 mm (3 min rest) to hold strength.', done: false },
+          { title: '3. Fun Project Window (25 min)', desc: '1–2 harder Red / Black (7A–7A+) boulders fresh, 4–5 min rest.', done: false },
+          { title: '4. Easy Volume & Prehab (15 min)', desc: 'Smooth Blues + scap pull-ups & extensors.', done: false }
+        ]
+      },
+      p4_aerobic: {
+        focus: 'P4 Summer — 30-Move Circuits / Aerobic Power',
+        guardrail: STAGE_B_GUARD,
+        hangRest: 180, boulderRest: 180, venue: 'Indoor',
+        steps: [
+          { title: '1. Warm-Up (15 min)', desc: 'Mobility, bands, Greens -> Blues.', done: false },
+          { title: '2. Aerobic Power Circuits (35 min)', desc: '~30-move continuous sequences (zero rest inside circuit), 6–8 reps, rest 1–2× climb time — OR Blue-to-Red 4×4s.', done: false },
+          { title: '3. Core & Antagonist (10 min)', desc: 'Front-Lever tuck 3×12s + Push-ups 3×12 + extensors.', done: false }
+        ]
+      },
+      p4_maint: {
+        focus: 'P4 Summer — Strength Maintenance (Hangs + Pulls)',
+        guardrail: STAGE_B_GUARD,
+        hangRest: 180, boulderRest: 240, venue: 'Indoor',
+        steps: [
+          { title: '1. Warm-Up (15 min)', desc: 'Mobility, bands, easy Greens & Blues.', done: false },
+          { title: '2. Maintenance Hangs (15 min)', desc: '18–20 mm Max Hangs 3–4×10s @ target load (3 min rest).', done: false },
+          { title: '3. Weighted Pull-Ups (15 min)', desc: '3×4–5 @ +kg (3 min rest).', done: false },
+          { title: '4. Fun Project / Quality Boulders (20 min)', desc: '4–6 crisp tries on 7A–7A+ open-hand or moderate rock-style problems.', done: false }
+        ]
+      },
+      p5_peak: {
+        focus: 'P5 Peak — Max Hangs (+14–16 kg) & 7B/7B+ Limit',
+        guardrail: STAGE_B_GUARD,
+        hangRest: 180, boulderRest: 270, venue: 'Indoor',
+        steps: [
+          { title: '1. Full Neural Warm-Up (20 min)', desc: 'Mobility, bands, progressive hangs, Greens -> Blues -> 1 Red flash.', done: false },
+          { title: '2. Peak Max Hangs (18–20 mm)', desc: '5×10s targeting +14 to +16 kg (pain-free, 3 min full rest).', done: false },
+          { title: '3. Limit Bouldering (35 min)', desc: 'Black (7B/7B+) limit sends — 6–8 max-quality attempts, 4–5 min full rest.', done: false },
+          { title: '4. Strength Maint. (10 min)', desc: '2–3×3–4 heavy Weighted Pull-Ups + crisp core primer.', done: false }
+        ]
+      },
+      p5_comp4x4: {
+        focus: 'P5 Peak — 4 min ON / 4 min OFF Comp Power',
+        guardrail: STAGE_B_GUARD,
+        hangRest: 180, boulderRest: 240, venue: 'Indoor',
+        steps: [
+          { title: '1. Comp Warm-Up (15–20 min)', desc: 'Mobility, bands, 4–5 progressive boulders up to 6C flash.', done: false },
+          { title: '2. 4 min ON / 4 min OFF Rounds (30 min)', desc: '3–4 rounds mimicking Regional 5-attempt / 4-min format on Red to accessible Black (6C+–7A+).', done: false },
+          { title: '3. Flash Quality Drills (15 min)', desc: '3–4 unseen Red/Black boulders — full route-reading, 1 flash try each.', done: false }
+        ]
+      },
+      p6_sim: {
+        focus: 'P6 Comp — 8-Boulder / Scramble Comp Sim',
+        guardrail: TAPER_GUARD,
+        hangRest: 180, boulderRest: 240, venue: 'Indoor',
+        steps: [
+          { title: '1. Comp-Day Warm-Up (15–20 min)', desc: 'H-tape PIPs, mobility, bands, 5–6 progressive flashes (5A -> 6C). No heavy hangboard within 3 wks of comp.', done: false },
+          { title: '2. Dress-Rehearsal Simulation (60–90 min)', desc: 'Regional 8-boulder / 5-attempt format OR 90-min Scramble. Enforce 3-try walk-away rule on non-scoring boulders.', done: false },
+          { title: '3. Post-Sim Decompression', desc: 'Log Tops, Zones, Attempts, RPE, and PIP feel. No extra junk volume.', done: false }
+        ]
+      },
+      p6_taper: {
+        focus: 'P6 Taper — Crisp Flash & Activation',
+        guardrail: TAPER_GUARD,
+        hangRest: 180, boulderRest: 240, venue: 'Indoor',
+        steps: [
+          { title: '1. Crisp Warm-Up (15 min)', desc: 'H-tape PIPs, mobility, easy Greens & Blues.', done: false },
+          { title: '2. Low-Volume Flash Sharpening (25–30 min)', desc: 'Cut volume 40–60%. 3–4 high-quality flash tries (6B+–7A). Stop immediately while feeling snappy!', done: false },
+          { title: '3. Taper Cutoff Check', desc: 'Zero fingerboard. Stop off-wall core 4+ days before comp. Prioritize sleep, carbs & skin.', done: false }
         ]
       },
       rock: {
-        focus: 'Weekend Real Rock Swap (Open-Hand)',
+        focus: 'Real Rock Weekend Swap (Outdoor)',
+        guardrail: '<strong>Real Rock Swap Rule:</strong> Replaces Sat/Sun gym session (never stack). Cut Friday load by 50% if projecting Saturday. Take Monday as rest/mobility. Avoid micro-crimps within 3 wks of comp.',
+        hangRest: 180, boulderRest: 240, venue: 'Outdoor (Real Rock)',
         steps: [
           { title: '1. Approach & Warm-Up (20 min)', desc: 'H-tape PIPs, mobility + band extensors, 4–5 easy warm-up lines/boulders.', done: false },
-          { title: '2. Open-Hand Mileage', desc: 'Focus on footwork, slabs, slopers, and big holds. Avoid sharp/small crimps.', done: false },
-          { title: '3. Recovery Rule', desc: 'Replaces weekend gym session (never stack). Keep 48h+ before next fingerboard day.', done: false }
+          { title: '2. Phase-Aligned Outdoor Climbing', desc: 'P1: Open-hand mileage/footwork. P2/P5: 1–2 projects (max 8–10 tries, 4–5 min rest). P6: Sub-max RPE ≤ 6.', done: false },
+          { title: '3. Post-Rock Recovery', desc: 'Log attempts, RPE & next-morning PIP. Keep 48h+ before next fingerboard day.', done: false }
+        ]
+      },
+      active_rec: {
+        focus: 'Active Recovery / Off-Wall Touchpoint',
+        guardrail: REC_GUARD,
+        hangRest: 180, boulderRest: 120, venue: 'Off-Wall / Active Recovery',
+        steps: [
+          { title: '1. Easy Cardio (20–30 min)', desc: 'Brisk walk or light e-MTB spin (zero grip tension) to drive synovial fluid & blood flow.', done: false },
+          { title: '2. Joint Mobility (15 min)', desc: 'Shoulder, thoracic spine, hip & hamstring mobility flow.', done: false },
+          { title: '3. Antagonist & Extensors (10 min)', desc: 'Band pull-aparts, external rotations, Y-T-Ws, finger extensors 2–3×20.', done: false },
+          { title: '4. Optional Light Core (5–10 min)', desc: 'Hollow-Body 2–3×25s + Side Planks 2×30s (skip if within 4 days of comp).', done: false }
+        ]
+      },
+      deload: {
+        focus: 'Deload Week Session (~50% Volume)',
+        guardrail: '<strong>Deload Rule:</strong> Cut total volume by ~50%, skip limit projecting, keep RPE ≤ 6 so tendons, PIP capsules, and CNS clear fatigue completely.',
+        hangRest: 180, boulderRest: 180, venue: 'Indoor',
+        steps: [
+          { title: '1. Warm-Up (15 min)', desc: 'H-tape PIPs, mobility, extensors 2×15, easy Greens.', done: false },
+          { title: '2. Half-Volume Main Block (25–30 min)', desc: '50% normal sets/reps on Blues/easy Reds, smooth movement, zero limit attempts.', done: false },
+          { title: '3. Light Prehab (5–10 min)', desc: 'Scap pull-ups 2×12 + extensor bands 2×20. Leave the gym feeling fresher than you arrived.', done: false }
         ]
       }
     };
 
-    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || {
+    const defaultState = () => ({
       date: new Date().toISOString().slice(0, 10),
       tapeOn: false,
       warmupDone: false,
       warmupSec: 0,
       warmupChecks: {},
+      strengthChecks: {},
       sessionSec: 0,
       planPreset: 'density',
+      planGuardrail: STAGE_A_GUARD,
       planSteps: JSON.parse(JSON.stringify(PLAN_PRESETS.density.steps)),
       boulders: [],
+      circuits: [],
       hangs: [],
       strength: []
-    };
+    });
+
+    let loaded = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    let state = Object.assign(defaultState(), loaded || {});
+    if (!state.warmupChecks) state.warmupChecks = {};
+    if (!state.strengthChecks) state.strengthChecks = {};
+    if (!state.circuits) state.circuits = [];
+    if (!state.planGuardrail) state.planGuardrail = (PLAN_PRESETS[state.planPreset] || PLAN_PRESETS.density).guardrail;
 
     let selectedCircuit = 'Blue';
     let sessionInterval = null;
     let warmupInterval = null;
     let restTargetMode = 'hang'; // 'hang' | 'boulder'
-    let hangRestSec = 180;     // Default 3:00 for density hangs
+    let hangRestSec = 180;     // Default 3:00 for density/max hangs
     let boulderRestSec = 120;  // Default 2:00 for boulders
     let boulderRestInterval = null;
     let boulderRestRemaining = 0;
@@ -816,7 +1137,6 @@
         osc.start(start);
         osc.stop(start + stepDur + 0.01);
       });
-      // Final low "bwop-bwop" drop
       const endStart = ctx.currentTime + steps.length * stepDur + 0.03;
       const osc2 = ctx.createOscillator();
       const gain2 = ctx.createGain();
@@ -852,10 +1172,14 @@
       const preset = PLAN_PRESETS[key];
       if (!preset) return;
       state.planPreset = key;
+      state.planGuardrail = preset.guardrail || STAGE_A_GUARD;
       state.planSteps = JSON.parse(JSON.stringify(preset.steps));
       document.getElementById('sessionFocus').value = preset.focus;
+      if (preset.venue) document.getElementById('sessionVenue').value = preset.venue;
+      if (typeof preset.hangRest === 'number') hangRestSec = preset.hangRest;
+      if (typeof preset.boulderRest === 'number') boulderRestSec = preset.boulderRest;
       save();
-      toast('Loaded plan: ' + preset.focus);
+      toast('Loaded: ' + preset.focus);
     }
 
     function togglePlanStep(idx) {
@@ -893,6 +1217,18 @@
 
     function toggleTape() {
       state.tapeOn = !state.tapeOn;
+      state.warmupChecks['tape'] = state.tapeOn;
+      save();
+    }
+
+    function toggleWarmupItem(id) {
+      state.warmupChecks[id] = !state.warmupChecks[id];
+      if (id === 'tape') state.tapeOn = !!state.warmupChecks[id];
+      save();
+    }
+
+    function toggleStrengthCheck(id) {
+      state.strengthChecks[id] = !state.strengthChecks[id];
       save();
     }
 
@@ -955,12 +1291,6 @@
     function toggleWarmupDone() {
       if (warmupInterval) toggleWarmupTimer();
       state.warmupDone = !state.warmupDone;
-      save();
-    }
-
-    function toggleCheck(el, key) {
-      state.warmupChecks[key] = !state.warmupChecks[key];
-      el.classList.toggle('done', state.warmupChecks[key]);
       save();
     }
 
@@ -1065,9 +1395,52 @@
       toast(`Logged ${item.circuit} ${item.grade} (${item.status})`);
     }
 
+    function syncCircuitDefaults() {
+      const t = document.getElementById('circuitType').value;
+      const presets = {
+        'ARC Continuous': { g: 'Greens (5A–5C)', v: '2×15 min', r: '5 min rest • RPE 4–5' },
+        'EMOM Boulders': { g: 'Blues/Reds (6B–6C+)', v: '3–4 sets × 4–6 boulders', r: '1/min • 4 min set rest' },
+        '4×4 Circuit': { g: 'Blues/Easy Reds (6A+–6C)', v: '4 sets × 4 boulders', r: '4–5 min set rest' },
+        '30-Move Circuit': { g: 'Moderate (6A–6B+)', v: '6–8 reps × ~30 moves', r: '1–2× climb-time rest' },
+        'Comp Round (4m ON/4m OFF)': { g: 'Reds/Blacks (6C+–7A+)', v: '3–4 rounds', r: '4 min ON / 4 min OFF' },
+        'Comp Simulation (8-Boulder / Scramble)': { g: '8 Boulders / 5-Att', v: '60–90 min', r: 'Tops/Zones in Notes' }
+      };
+      const p = presets[t];
+      if (p) {
+        document.getElementById('circuitGrade').value = p.g;
+        document.getElementById('circuitVolume').value = p.v;
+        document.getElementById('circuitRest').value = p.r;
+      }
+    }
+
+    function addCircuitBlock() {
+      unlockAudio();
+      const item = {
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        type: document.getElementById('circuitType').value,
+        grade: document.getElementById('circuitGrade').value,
+        volume: document.getElementById('circuitVolume').value,
+        rest: document.getElementById('circuitRest').value
+      };
+      state.circuits.unshift(item);
+      save();
+      toast(`Logged ${item.type}`);
+    }
+
     function deleteItem(type, idx) {
       state[type].splice(idx, 1);
       save();
+    }
+
+    function syncHangProtocol() {
+      const p = document.getElementById('hangProtocol').value;
+      const durInput = document.getElementById('hangDuration');
+      if (p === 'Density Hang') durInput.value = 25;
+      else if (p === 'Max Hang (10s)' || p === 'Maint. Hang (3×10s)') durInput.value = 10;
+      else if (p === 'Warm-Up / Activation') durInput.value = 12;
+      if (hangPhase === 'idle') {
+        document.getElementById('hangClock').textContent = Number(durInput.value).toFixed(1) + 's';
+      }
     }
 
     function stopHangTimer() {
@@ -1088,7 +1461,6 @@
     }
 
     function startHangTimer() {
-      // Allow starting a new hang immediately even if currently resting
       if (hangInterval && hangPhase !== 'rest') return;
       if (hangInterval) {
         clearInterval(hangInterval);
@@ -1213,6 +1585,7 @@
       const loadStr = mode === 'BW' ? 'BW' : `${mode} ${wt}kg`;
       const item = {
         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        protocol: document.getElementById('hangProtocol').value,
         edge: document.getElementById('hangEdge').value,
         grip: document.getElementById('hangGrip').value,
         load: loadStr,
@@ -1220,7 +1593,32 @@
       };
       state.hangs.push(item);
       save();
-      toast(`Logged ${item.edge} ${item.sec}s @ ${item.load}`);
+      toast(`Logged ${item.protocol}: ${item.edge} ${item.sec}s @ ${item.load}`);
+    }
+
+    function syncStrDefaults() {
+      const ex = document.getElementById('strExercise').value;
+      const map = {
+        'Pull-Ups (BW / Light)': ['3×5', 'BW'],
+        'Weighted Pull-Ups': ['3×4–5', '+10 kg'],
+        '1RM Weighted Pull-Up Test': ['1RM', '+28 kg'],
+        'Scapular Pull-Ups': ['2×15', 'BW'],
+        'Front-Lever Tuck Hold': ['3×12s', 'BW'],
+        'Hollow-Body Hold': ['3×25s', 'BW'],
+        'Hollow-Body Rocks': ['3×10', 'BW'],
+        'Side Planks': ['2×30s/side', 'BW'],
+        'Push-Ups (Antagonist)': ['3×12', 'BW'],
+        'Band Rows': ['3×12', 'Band'],
+        'Band Pull-Aparts / Ext. Rotations': ['3×15', 'Band'],
+        'Band Y-T-Ws': ['2×15', 'Band'],
+        'Finger Extensor Bands': ['2×20', 'Band'],
+        'Walk / Light e-MTB Spin': ['25 min', 'Easy Z1'],
+        'Mobility Flow (Hip/Thoracic/Shoulder)': ['15 min', 'Off-Wall']
+      };
+      if (map[ex]) {
+        document.getElementById('strVolume').value = map[ex][0];
+        document.getElementById('strLoad').value = map[ex][1];
+      }
     }
 
     function addStrength() {
@@ -1245,35 +1643,49 @@
         `- [${s.done ? 'x' : ' '}] ${s.title}`
       ).join('\n');
 
+      const wuChecked = WARMUP_ITEMS.filter(w => state.warmupChecks[w.id]).map(w => w.title);
+      const wuStr = wuChecked.length ? wuChecked.join(', ') : 'None checked';
+
+      const cLines = state.circuits.slice().reverse().map(c =>
+        `- [${c.time}] ${c.type} | ${c.grade} | ${c.volume} (${c.rest})`
+      ).join('\n');
+
       const bLines = state.boulders.slice().reverse().map(b =>
         `- [${b.time}] ${b.circuit} ${b.grade} | ${b.status} (${b.tries} tries) | ${b.style}`
       ).join('\n') || '- None';
 
       const hLines = state.hangs.map((h, i) =>
-        `- Set ${i+1} [${h.time}]: ${h.edge}, ${h.grip}, ${h.sec}s @ ${h.load}`
+        `- Set ${i+1} [${h.time}]: ${h.protocol ? h.protocol + ' — ' : ''}${h.edge}, ${h.grip}, ${h.sec}s @ ${h.load}`
       ).join('\n') || '- None';
 
-      const sLines = state.strength.map(s =>
-        `- ${s.exercise}: ${s.volume} @ ${s.load}`
-      ).join('\n') || '- None';
+      const strCheckedItems = [];
+      STRENGTH_CHECKLIST_GROUPS.forEach(g => {
+        g.items.forEach(it => {
+          if (state.strengthChecks[it.id]) strCheckedItems.push(`- [x] ${it.title} (${it.desc})`);
+        });
+      });
+      const sLines = [
+        ...strCheckedItems,
+        ...state.strength.map(s => `- ${s.exercise}: ${s.volume} @ ${s.load}`)
+      ].join('\n') || '- None';
 
       return `LC-COACH CLIMBLOG SESSION REPORT
 Date: ${state.date} | Venue: ${venue}
 Focus: ${focus}
 Duration: ${fmt(state.sessionSec)} | H-Tape Left PIPs: ${state.tapeOn ? 'YES' : 'NO'}
-Warm-Up: ${state.warmupDone ? 'Done' : 'In Progress'} (${fmt(state.warmupSec)})
+Warm-Up: ${state.warmupDone ? 'Done' : 'In Progress'} (${fmt(state.warmupSec)}) | Completed: ${wuStr}
 RPE: ${rpe}/10 | Left PIP Pain: ${pip}/10
 
 PLAN CHECKLIST:
 ${pLines}
-
+${cLines ? '\nCIRCUITS / ARC / COMP BLOCKS (' + state.circuits.length + '):\n' + cLines + '\n' : ''}
 BOULDERS (${state.boulders.length} total):
 ${bLines}
 
 FINGER HANGS (${state.hangs.length} sets):
 ${hLines}
 
-STRENGTH & CORE:
+STRENGTH, CORE & OFF-WALL:
 ${sLines}
 
 NOTES:
@@ -1291,9 +1703,18 @@ ${notes}`;
 
     function exportCSV() {
       const rows = [['Type', 'Time', 'Detail1', 'Detail2', 'Detail3', 'Detail4']];
+      WARMUP_ITEMS.filter(w => state.warmupChecks[w.id]).forEach(w => {
+        rows.push(['Warm-Up Check', '', w.title, w.desc, 'Done', '']);
+      });
+      state.circuits.forEach(c => rows.push(['Circuit/Block', c.time, c.type, c.grade, c.volume, c.rest]));
       state.boulders.forEach(b => rows.push(['Boulder', b.time, b.circuit, b.grade, b.status, `${b.tries} tries | ${b.style}`]));
-      state.hangs.forEach(h => rows.push(['Hang', h.time, h.edge, h.grip, `${h.sec}s`, h.load]));
-      state.strength.forEach(s => rows.push(['Strength', '', s.exercise, s.volume, s.load, '']));
+      state.hangs.forEach(h => rows.push(['Hang', h.time, h.protocol || 'Hang', `${h.edge} | ${h.grip}`, `${h.sec}s`, h.load]));
+      STRENGTH_CHECKLIST_GROUPS.forEach(g => {
+        g.items.filter(it => state.strengthChecks[it.id]).forEach(it => {
+          rows.push(['Strength Check', '', g.group, it.title, it.desc, 'Done']);
+        });
+      });
+      state.strength.forEach(s => rows.push(['Strength Set', '', s.exercise, s.volume, s.load, '']));
       const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
       const blob = new Blob([csv], { type: 'text/csv' });
       const url = URL.createObjectURL(blob);
@@ -1333,6 +1754,7 @@ ${notes}`;
       wp.className = 'pill ' + (state.warmupDone ? 'done' : '');
 
       document.getElementById('planPreset').value = state.planPreset || 'density';
+      document.getElementById('planGuardrail').innerHTML = state.planGuardrail || STAGE_A_GUARD;
       document.getElementById('planStepsList').innerHTML = state.planSteps.map((s, i) => `
         <div class="plan-step ${s.done ? 'checked' : ''}" onclick="togglePlanStep(${i})">
           <div class="plan-check">${s.done ? '✓' : ''}</div>
@@ -1343,7 +1765,54 @@ ${notes}`;
         </div>
       `).join('');
 
-      document.getElementById('boulderCount').textContent = state.boulders.length;
+      // Warm-Up Checklist
+      const wuDoneCount = WARMUP_ITEMS.filter(w => state.warmupChecks[w.id]).length;
+      document.getElementById('warmupCheckCount').textContent = `${wuDoneCount} / ${WARMUP_ITEMS.length}`;
+      document.getElementById('warmupChecklist').innerHTML = WARMUP_ITEMS.map(w => {
+        const checked = !!state.warmupChecks[w.id];
+        return `
+          <div class="plan-step ${checked ? 'checked' : ''}" onclick="toggleWarmupItem('${w.id}')">
+            <div class="plan-check">${checked ? '✓' : ''}</div>
+            <div>
+              <div class="plan-title">${w.title}</div>
+              <div class="plan-desc">${w.desc}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Strength, Core & Off-Wall Checklist
+      let strCheckedTotal = 0;
+      document.getElementById('strengthChecklist').innerHTML = STRENGTH_CHECKLIST_GROUPS.map(g => {
+        const rows = g.items.map(it => {
+          const checked = !!state.strengthChecks[it.id];
+          if (checked) strCheckedTotal++;
+          return `
+            <div class="plan-step ${checked ? 'checked' : ''}" onclick="toggleStrengthCheck('${it.id}')">
+              <div class="plan-check">${checked ? '✓' : ''}</div>
+              <div>
+                <div class="plan-title">${it.title}</div>
+                <div class="plan-desc">${it.desc}</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+        return `<div class="sub-label">${g.group}</div>${rows}`;
+      }).join('');
+      document.getElementById('strCheckCount').textContent = `${strCheckedTotal} done`;
+
+      // Boulders & Circuits
+      document.getElementById('boulderCount').textContent = state.boulders.length + state.circuits.length;
+      document.getElementById('circuitList').innerHTML = state.circuits.map((c, i) => `
+        <div class="log-item" style="border-color:var(--accent);">
+          <div>
+            <strong>${c.type}</strong> — ${c.grade}
+            <div class="log-meta">${c.time} • ${c.volume} • ${c.rest}</div>
+          </div>
+          <button class="btn-sm danger" onclick="deleteItem('circuits', ${i})">×</button>
+        </div>
+      `).join('');
+
       document.getElementById('boulderList').innerHTML = state.boulders.length ? state.boulders.map((b, i) => `
         <div class="log-item">
           <div>
@@ -1352,13 +1821,13 @@ ${notes}`;
           </div>
           <button class="btn-sm danger" onclick="deleteItem('boulders', ${i})">×</button>
         </div>
-      `).join('') : '<div class="log-meta">No boulders logged yet.</div>';
+      `).join('') : (state.circuits.length ? '' : '<div class="log-meta">No boulders logged yet.</div>');
 
       document.getElementById('hangCount').textContent = state.hangs.length;
       document.getElementById('hangList').innerHTML = state.hangs.length ? state.hangs.map((h, i) => `
         <div class="log-item">
           <div>
-            <strong>Set ${i+1}: ${h.edge} • ${h.sec}s @ ${h.load}</strong>
+            <strong>Set ${i+1}: ${h.protocol ? h.protocol + ' • ' : ''}${h.edge} • ${h.sec}s @ ${h.load}</strong>
             <div class="log-meta">${h.time} • ${h.grip}</div>
           </div>
           <button class="btn-sm danger" onclick="deleteItem('hangs', ${i})">×</button>
@@ -1371,7 +1840,7 @@ ${notes}`;
           <div><strong>${s.exercise}</strong> — ${s.volume} @ ${s.load}</div>
           <button class="btn-sm danger" onclick="deleteItem('strength', ${i})">×</button>
         </div>
-      `).join('') : '<div class="log-meta">No strength sets logged yet.</div>';
+      `).join('') : '<div class="log-meta">No detailed sets logged yet.</div>';
 
       document.getElementById('reportPreview').textContent = buildReport();
       syncRestSettingUI();
