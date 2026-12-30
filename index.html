@@ -381,9 +381,10 @@
     <div class="rest-bar">
       <div>
         <div style="display:flex;align-items:center;gap:6px;">
-          <span style="font-size:11px;color:var(--muted);font-weight:700;">REST SETTING</span>
-          <button class="pill active" id="restTargetHangPill" style="margin:0;padding:2px 8px;font-size:10.5px;" onclick="setRestTarget('hang')">Hang</button>
-          <button class="pill" id="restTargetBoulderPill" style="margin:0;padding:2px 8px;font-size:10.5px;" onclick="setRestTarget('boulder')">Boulder</button>
+          <span style="font-size:11px;color:var(--muted);font-weight:700;">REST</span>
+          <button class="pill active" id="restTargetHangPill" style="margin:0;padding:2px 7px;font-size:10.5px;" onclick="setRestTarget('hang')">Hang</button>
+          <button class="pill" id="restTargetBoulderPill" style="margin:0;padding:2px 7px;font-size:10.5px;" onclick="setRestTarget('boulder')">Boulder</button>
+          <button class="pill" id="restTargetStrengthPill" style="margin:0;padding:2px 7px;font-size:10.5px;" onclick="setRestTarget('strength')">Strength</button>
         </div>
         <div class="rest-time" id="restClock">03:00</div>
       </div>
@@ -670,6 +671,26 @@
 
     <!-- TAB 5: STRENGTH, CORE & OFF-WALL -->
     <section id="tab-strength" class="section">
+      <div class="card" id="strengthRestCard">
+        <h2>
+          <span>Strength Rest Timer</span>
+          <button class="btn-sm" onclick="setRestTarget('strength')">Edit in Top Bar</button>
+        </h2>
+        <div class="hang-display" style="margin:6px 0 8px 0;">
+          <div class="hang-status" id="strengthRestStatus">READY (tap Start Rest or log a set)</div>
+          <div class="hang-clock" id="strengthRestClock">02:00</div>
+        </div>
+        <div class="pill-row" style="margin:0 0 8px 0;">
+          <button class="pill" onclick="quickSetStrengthRest(90)">1:30 Core/Bands</button>
+          <button class="pill" onclick="quickSetStrengthRest(120)">2:00 Pulls</button>
+          <button class="pill" onclick="quickSetStrengthRest(180)">3:00 Heavy Pulls</button>
+        </div>
+        <div class="grid-2">
+          <button class="btn btn-green" style="margin-top:0;" onclick="startStrengthRestManual()">Start Rest Timer</button>
+          <button class="btn btn-outline" style="margin-top:0;color:#fca5a5;border-color:#7f1d1d;" onclick="stopStrengthRest()">Stop Timer</button>
+        </div>
+      </div>
+
       <div class="card">
         <h2>
           <span>Strength, Core &amp; Off-Wall Checklist</span>
@@ -1136,11 +1157,14 @@
     let selectedCircuit = 'Blue';
     let sessionInterval = null;
     let warmupInterval = null;
-    let restTargetMode = 'hang'; // 'hang' | 'boulder'
+    let restTargetMode = 'hang'; // 'hang' | 'boulder' | 'strength'
     let hangRestSec = 180;     // Default 3:00 for density/max hangs
     let boulderRestSec = 150;  // Default 2:30 for P1 Base Blues
+    let strengthRestSec = 120; // Default 2:00 for strength & core
     let boulderRestInterval = null;
     let boulderRestRemaining = 0;
+    let strengthRestInterval = null;
+    let strengthRestRemaining = 0;
     let hangInterval = null;
     let hangPhase = 'idle'; // 'idle' | 'prep' | 'hang' | 'rest'
     let wakeLockSentinel = null;
@@ -1150,6 +1174,7 @@
     let hangPrepEndsAt = null;
     let hangTargetDur = 25;
     let boulderRestEndsAt = null;
+    let strengthRestEndsAt = null;
 
     async function requestWakeLock() {
       try {
@@ -1170,7 +1195,7 @@
     }
 
     function syncWakeLock() {
-      if (sessionInterval || warmupInterval || hangInterval || boulderRestInterval) {
+      if (sessionInterval || warmupInterval || hangInterval || boulderRestInterval || strengthRestInterval) {
         requestWakeLock();
       } else {
         releaseWakeLock();
@@ -1421,13 +1446,18 @@
     }
 
     function syncRestSettingUI() {
-      const val = restTargetMode === 'hang' ? hangRestSec : boulderRestSec;
+      const val = restTargetMode === 'hang' ? hangRestSec : (restTargetMode === 'boulder' ? boulderRestSec : strengthRestSec);
       document.getElementById('restClock').textContent = fmt(val);
       document.getElementById('restTargetHangPill').classList.toggle('active', restTargetMode === 'hang');
       document.getElementById('restTargetBoulderPill').classList.toggle('active', restTargetMode === 'boulder');
+      document.getElementById('restTargetStrengthPill').classList.toggle('active', restTargetMode === 'strength');
       if (!boulderRestInterval) {
         const bClock = document.getElementById('boulderRestClock');
         if (bClock) bClock.textContent = fmt(boulderRestSec);
+      }
+      if (!strengthRestInterval) {
+        const sClock = document.getElementById('strengthRestClock');
+        if (sClock) sClock.textContent = fmt(strengthRestSec);
       }
     }
 
@@ -1439,14 +1469,69 @@
     function addRest(sec) {
       unlockAudio();
       if (restTargetMode === 'hang') hangRestSec += sec;
-      else boulderRestSec += sec;
+      else if (restTargetMode === 'boulder') boulderRestSec += sec;
+      else strengthRestSec += sec;
       syncRestSettingUI();
     }
 
     function clearRestSetting() {
       if (restTargetMode === 'hang') hangRestSec = 0;
-      else boulderRestSec = 0;
+      else if (restTargetMode === 'boulder') boulderRestSec = 0;
+      else strengthRestSec = 0;
       syncRestSettingUI();
+    }
+
+    function stopStrengthRest() {
+      if (strengthRestInterval) {
+        clearInterval(strengthRestInterval);
+        strengthRestInterval = null;
+      }
+      strengthRestEndsAt = null;
+      strengthRestRemaining = 0;
+      const clock = document.getElementById('strengthRestClock');
+      const status = document.getElementById('strengthRestStatus');
+      if (clock) {
+        clock.style.color = 'var(--accent)';
+        clock.textContent = fmt(strengthRestSec);
+      }
+      if (status) status.textContent = 'READY (tap Start Rest or log a set)';
+      syncWakeLock();
+    }
+
+    function startStrengthRest(sec) {
+      if (strengthRestInterval) {
+        clearInterval(strengthRestInterval);
+        strengthRestInterval = null;
+      }
+      const dur = typeof sec === 'number' ? sec : strengthRestSec;
+      if (dur <= 0) return;
+      strengthRestEndsAt = Date.now() + dur * 1000;
+      strengthRestRemaining = dur;
+      const clock = document.getElementById('strengthRestClock');
+      const status = document.getElementById('strengthRestStatus');
+      if (clock) {
+        clock.style.color = 'var(--accent)';
+        clock.textContent = fmt(strengthRestRemaining);
+      }
+      if (status) status.textContent = 'RESTING BETWEEN SETS...';
+      strengthRestInterval = setInterval(() => {
+        syncTimersFromClock();
+      }, 500);
+      syncWakeLock();
+    }
+
+    function startStrengthRestManual() {
+      unlockAudio();
+      playClick();
+      startStrengthRest(strengthRestSec);
+    }
+
+    function quickSetStrengthRest(sec) {
+      unlockAudio();
+      strengthRestSec = sec;
+      restTargetMode = 'strength';
+      syncRestSettingUI();
+      toast('Strength rest set to ' + fmt(sec));
     }
 
     function stopBoulderRest() {
@@ -1650,6 +1735,21 @@
         }
       }
 
+      if (strengthRestInterval && strengthRestEndsAt) {
+        strengthRestRemaining = Math.max(0, Math.ceil((strengthRestEndsAt - now) / 1000));
+        const clock = document.getElementById('strengthRestClock');
+        if (clock) clock.textContent = fmt(strengthRestRemaining);
+        if (strengthRestRemaining <= 0) {
+          stopStrengthRest();
+          const sClock = document.getElementById('strengthRestClock');
+          const sStatus = document.getElementById('strengthRestStatus');
+          if (sClock) sClock.style.color = '#22c55e';
+          if (sStatus) sStatus.textContent = 'REST COMPLETE — READY FOR NEXT SET!';
+          playStartCue();
+          toast('Strength Rest Complete — Go!');
+        }
+      }
+
       if (hangInterval) {
         const clock = document.getElementById('hangClock');
         const status = document.getElementById('hangStatus');
@@ -1756,6 +1856,7 @@
     }
 
     function addStrength() {
+      unlockAudio();
       const item = {
         exercise: document.getElementById('strExercise').value,
         volume: document.getElementById('strVolume').value,
@@ -1763,6 +1864,9 @@
       };
       state.strength.push(item);
       save();
+      if (strengthRestSec > 0) {
+        startStrengthRest(strengthRestSec);
+      }
       toast(`Logged ${item.exercise}`);
     }
 
@@ -1873,6 +1977,7 @@ ${notes}`;
       btn.classList.add('active');
       if (name === 'hangs') setRestTarget('hang');
       if (name === 'boulders') setRestTarget('boulder');
+      if (name === 'strength') setRestTarget('strength');
       if (name === 'export') document.getElementById('reportPreview').textContent = buildReport();
     }
 
