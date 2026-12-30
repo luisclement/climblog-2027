@@ -257,6 +257,33 @@
       margin-top: 2px;
       line-height: 1.38;
     }
+    .specs-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .spec-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .spec-box.full { grid-column: 1 / -1; }
+    .spec-k {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--accent);
+    }
+    .spec-v {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 2px;
+      line-height: 1.35;
+    }
     .guardrail-box {
       background: rgba(245, 158, 11, 0.12);
       border: 1px solid rgba(245, 158, 11, 0.45);
@@ -382,9 +409,9 @@
             <option value="p0_reset">P0 Reset — Active Recovery &amp; Easy ARC</option>
           </optgroup>
           <optgroup label="Phase 1: Base (Dec 21 – Feb 14)">
-            <option value="density">P1 Base — Density Hangs &amp; Technique</option>
-            <option value="arc">P1 Base — ARC + Antagonist &amp; Core</option>
-            <option value="fun">P1 Base — Fun Project Window + Base Volume</option>
+            <option value="arc">P1 Base (Mon) — ARC + Antagonist &amp; Core</option>
+            <option value="density">P1 Base (Wed) — Density Hangs &amp; Technique</option>
+            <option value="fun">P1 Base (Sat) — Fun Project Window + Base Volume</option>
           </optgroup>
           <optgroup label="Phase 2: Max Strength (Feb 15 – Apr 11)">
             <option value="p2_limit">P2 Strength — Limit Bouldering + Weighted Pulls</option>
@@ -414,6 +441,8 @@
             <option value="custom">Custom / Pasted Plan</option>
           </optgroup>
         </select>
+
+        <div class="specs-grid" id="planSpecsBox"></div>
 
         <div class="guardrail-box" id="planGuardrail">
           <strong>Guardrails (Stage A):</strong> H-tape both left middle &amp; ring PIPs. Strict Open-Hand / 3-Finger Drag only. Bail immediately if PIP &gt; 1/10.
@@ -516,6 +545,12 @@
         <div class="hang-display" style="margin:6px 0 8px 0;padding:10px;">
           <div class="hang-status" id="boulderRestStatus">READY (auto-starts on Log Boulder)</div>
           <div class="hang-clock" id="boulderRestClock" style="font-size:34px;color:var(--green);">02:00</div>
+        </div>
+        <div class="pill-row" style="margin:0 0 8px 0;">
+          <button class="pill" onclick="quickSetBoulderRest(150)">2:30 Base</button>
+          <button class="pill" onclick="quickSetBoulderRest(240)">4:00 Comp/EMOM</button>
+          <button class="pill" onclick="quickSetBoulderRest(270)">4:30 Project/Limit</button>
+          <button class="pill" onclick="quickSetBoulderRest(300)">5:00 ARC</button>
         </div>
         <div class="grid-2">
           <button class="btn btn-outline" style="margin-top:0;" onclick="startBoulderRestManual()">Start Boulder Rest</button>
@@ -795,169 +830,249 @@
       p0_reset: {
         focus: 'P0 Reset — Active Recovery & Easy ARC',
         guardrail: STAGE_A_GUARD,
-        hangRest: 180, boulderRest: 90, venue: 'Indoor',
+        hangRest: 180, boulderRest: 300, venue: 'Indoor',
+        specs: {
+          boulders: 'Continuous ARC (don\'t count) + 3–4 Blue (6A) drill climbs',
+          rest: '5 min full rest between 10m blocks (zero rest mid-block)',
+          pace: 'RPE 4–5 • 40–45 min cap'
+        },
         steps: [
-          { title: '1. Warm-Up (15 min)', desc: 'H-tape PIPs, mobility + 2×20 extensor bands, easy Greens.', done: false },
-          { title: '2. Early Re-Entry ARC (2×10 min)', desc: 'Continuous Greens (5A–5C), strict open-hand, RPE 4–5, 5 min rest.', done: false },
-          { title: '3. Movement Drills (10 min)', desc: 'Silent-feet precision drills on Blue (6A) slabs & volumes. 45 min total cap.', done: false }
-        ]
-      },
-      density: {
-        focus: 'P1 Base — Density Hangs & Technique',
-        guardrail: STAGE_A_GUARD,
-        hangRest: 180, boulderRest: 120, venue: 'Indoor',
-        steps: [
-          { title: '1. Warm-Up (~15 min)', desc: 'Mobility, band pull-aparts, extensors 2×15 -> easy Greens (5A–5C) into 1–2 Blues.', done: false },
-          { title: '2. Density Hangs (~15 min)', desc: '20–25 mm edge, strict Open-Hand / 3FD. 4×25–30s @ BW to +6 kg, 3 min full rest. 0/10 pain.', done: false },
-          { title: '3. Open-Hand Technique (30 min)', desc: 'Blues (6A–6B+) only on slopers, volumes, pinches, slabs. Silent feet, RPE ≤ 6.5, no limit detours.', done: false },
-          { title: '4. Strength & Core (~10 min)', desc: 'Pull-Ups 3×5 @ BW/light (2–3 min rest) + optional Front-Lever tuck or Hollow-Body primer.', done: false }
+          { title: '1. Warm-Up (15 min)', desc: 'H-tape PIPs, mobility + 2×20 extensor bands, ~4–6 easy Greens (5A–5C).', done: false },
+          { title: '2. Early Re-Entry ARC (2×10 min)', desc: 'Continuous Greens (5A–5C), strict open-hand, don\'t count boulders. Zero rest mid-block (shake on jugs); 5 min full rest between blocks. RPE 4–5.', done: false },
+          { title: '3. Movement Drills (10 min)', desc: '3–4 silent-feet precision climbs on Blue (6A) slabs & volumes (~1–2 min rest). 45 min total cap.', done: false }
         ]
       },
       arc: {
-        focus: 'P1 Base — ARC + Antagonist & Core',
+        focus: 'P1 Base (Mon) — ARC + Antagonist & Core',
         guardrail: STAGE_A_GUARD,
-        hangRest: 180, boulderRest: 120, venue: 'Indoor',
+        hangRest: 180, boulderRest: 300, venue: 'Indoor',
+        specs: {
+          boulders: 'Don\'t count boulders — stay on wall continuously (~2×15 min on Greens 5A–5C)',
+          rest: '5 min full rest between the two 15-min blocks (zero rest mid-block; shake on jugs)',
+          pace: 'RPE 4–5 • 60 min cap'
+        },
         steps: [
-          { title: '1. Warm-Up (~15 min)', desc: 'H-tape PIPs, shoulder/wrist mobility, extensor bands 2×15, easy Greens.', done: false },
-          { title: '2. Continuous ARC (2×15 min)', desc: 'Greens (5A–5C) + easy Blues, open-hand only, RPE 4–5, 5 min rest between sets. Cap at 60 min total.', done: false },
-          { title: '3. Antagonist & Core (~15 min)', desc: 'Push-ups 3×10, band rows 3×12, Front-Lever tuck holds 3×12s or Hollow-Body 3×25s.', done: false }
+          { title: '1. Warm-Up (~15 min)', desc: 'H-tape PIPs, shoulder/wrist mobility, extensor bands 2×15, ~4–6 easy Greens (5A–5C).', done: false },
+          { title: '2. Continuous ARC (2×15 min)', desc: 'Greens (5A–5C, easy Blues 6A only to keep flow), open-hand only. Don\'t count boulders — climb continuously without pumping out. Zero rest mid-block; 5 min full rest between blocks. RPE 4–5.', done: false },
+          { title: '3. Antagonist & Core (~15 min)', desc: 'Push-ups 3×10, band rows 3×12, Front-Lever tuck holds 3×12s (or Hollow-Body 3×25s). Rest 1.5–2 min between sets.', done: false }
+        ]
+      },
+      density: {
+        focus: 'P1 Base (Wed) — Density Hangs & Open-Hand Technique',
+        guardrail: STAGE_A_GUARD,
+        hangRest: 180, boulderRest: 150, venue: 'Indoor',
+        specs: {
+          boulders: 'Warm-up: 4–6 Greens + 1–2 Blues • Main: ~6–10 Blues (6A–6B+) max (zero 7A/7A+)',
+          rest: 'Hangs: 3:00 full rest • Boulders: ~2–3 min between Blues • Pulls: 2–3 min',
+          pace: 'RPE ≤ 6.5 • 65 min cap'
+        },
+        steps: [
+          { title: '1. Warm-Up (~15 min)', desc: 'H-tape PIPs, mobility, band pull-aparts, extensors 2×15 -> ~4–6 easy Greens (5A–5C) + 1–2 Blues (6A).', done: false },
+          { title: '2. Density Hangs (~15 min)', desc: '20–25 mm edge, strict Open-Hand / 3FD. 4×25–30s @ BW to +6 kg, 3:00 full rest between sets. Stop if PIP > 0/10.', done: false },
+          { title: '3. Open-Hand Technique (30 min)', desc: '~6–10 Blues (6A–6B+) max on slopers, volumes, pinches, slabs. Rest ~2–3 min between Blues. Silent feet & hip position, RPE ≤ 6.5, zero 7A/7A+ attempts.', done: false },
+          { title: '4. Strength & Core (~10 min)', desc: 'Pull-Ups 3×5 @ BW/light (2–3 min rest) + optional Front-Lever tuck or Hollow-Body primer.', done: false }
         ]
       },
       fun: {
-        focus: 'P1 Base — Fun Project Window + Base Volume',
+        focus: 'P1 Base (Sat) — Fun Project Window + Base Volume',
         guardrail: STAGE_A_GUARD,
-        hangRest: 180, boulderRest: 240, venue: 'Indoor',
+        hangRest: 180, boulderRest: 270, venue: 'Indoor',
+        specs: {
+          boulders: 'WU: 4–6 Greens + 2 Blues • Project: 1–2 (7A/7A+, max 4–6 tries) • Base: 8–10 Blues',
+          rest: 'Project: 4–5 min full rest per try • Base Volume: ~2–3 min between Blues',
+          pace: 'Project: High quality • Base: RPE ≤ 6.5 • 70 min'
+        },
         steps: [
-          { title: '1. Warm-Up (~15 min)', desc: 'H-tape PIPs, mobility + extensors 2×15, Greens into 2 Blues.', done: false },
-          { title: '2. Fun Project Window (20–25 min fresh)', desc: '1–2 PIP-safe harder Red (7A) or accessible Black (7A+) on slopers/volumes/slabs. Max 4–6 tries, 4–5 min rest.', done: false },
-          { title: '3. Base Volume (30 min)', desc: '8–10 Blues (plus upper Greens, 5C–6B+), precision footwork, RPE ≤ 6.5.', done: false },
-          { title: '4. Core / Prehab (5–10 min)', desc: 'Hollow-Body 3×25s + scap pull-ups 2×15 + extensors.', done: false }
+          { title: '1. Warm-Up (~15 min)', desc: 'H-tape PIPs, mobility + extensors 2×15, ~4–6 easy Greens (5A–5C) + 2 smooth Blues (6A–6A+).', done: false },
+          { title: '2. Fun Project Window (20–25 min fresh)', desc: '1–2 PIP-safe harder Red (7A) or accessible Black (7A+) on slopers/volumes/slabs. Max 4–6 total hard attempts with 4–5 min full rest between every try.', done: false },
+          { title: '3. Base Volume (30 min)', desc: '8–10 Blues (6A–6B+, upper Greens if needed) with ~2–3 min rest between Blues. Tap "2:30 Base" on Boulders tab. Precision footwork, RPE ≤ 6.5.', done: false },
+          { title: '4. Core / Prehab (5–10 min)', desc: 'Hollow-Body 3×25s + scap pull-ups 2×15 + extensors 2×15.', done: false }
         ]
       },
       p2_limit: {
         focus: 'P2 Strength — Limit Bouldering + Weighted Pulls',
         guardrail: STAGE_B_GUARD,
         hangRest: 180, boulderRest: 270, venue: 'Indoor',
+        specs: {
+          boulders: 'Limit: 2–3 hard Red/Black (6C+–7B), strict cap 6–8 hard attempts total',
+          rest: '4–5 min full rest between every limit try • 3 min rest on Weighted Pulls',
+          pace: 'RPE 8–8.5 • Stop while fresh • 75–85 min'
+        },
         steps: [
-          { title: '1. Thorough Warm-Up (15–20 min)', desc: 'Mobility, bands, extensors, Greens -> Blues -> 1–2 easy Reds.', done: false },
-          { title: '2. Limit Bouldering (35–40 min)', desc: 'Hard Red to Black (6C+–7B). Strict cap: 6–8 high-quality tries, 4–5 min full rest. Stop while fresh.', done: false },
-          { title: '3. Weighted Pull-Ups (15 min)', desc: '3×4–5 reps @ heavy load (3 min rest), progressing toward +30–32 kg 1RM.', done: false },
-          { title: '4. Heavy Core (10 min)', desc: 'Front-Lever progressions 3–4×12–15s + Hollow-Body rocks 2×10.', done: false }
+          { title: '1. Thorough Warm-Up (15–20 min)', desc: 'Mobility, bands, extensors, 4–5 Greens -> 2–3 Blues -> 1–2 easy Reds.', done: false },
+          { title: '2. Limit Bouldering (35–40 min)', desc: '2–3 boulders on hard Red to Black (6C+–7B). Strict cap: 6–8 high-quality attempts total, 4–5 min full rest between tries. Stop while fresh.', done: false },
+          { title: '3. Weighted Pull-Ups (15 min)', desc: '3×4–5 reps @ heavy load (3 min full rest), progressing toward +30–32 kg 1RM.', done: false },
+          { title: '4. Heavy Core (10 min)', desc: 'Front-Lever progressions 3–4×12–15s + Hollow-Body rocks 2×10 (2 min rest).', done: false }
         ]
       },
       p2_maxhang: {
         focus: 'P2 Strength — Max Hangs (10s) + Weighted Pulls',
         guardrail: STAGE_B_GUARD,
-        hangRest: 180, boulderRest: 180, venue: 'Indoor',
+        hangRest: 180, boulderRest: 150, venue: 'Indoor',
+        specs: {
+          boulders: 'Hangs: 5–6×10s @ +kg • Wall: 4–6 sub-max Blue/Red flow boulders',
+          rest: 'Hangs: 3:00 full rest • Pulls: 3:00 rest • Wall: 2–3 min between boulders',
+          pace: 'RPE 7.5–8 • 65–70 min'
+        },
         steps: [
-          { title: '1. Thorough Warm-Up (15–20 min)', desc: 'Mobility, bands, progressive warm-up hangs (BW -> sub-max), Greens & Blues.', done: false },
-          { title: '2. Max Hangs — 18–20 mm (20 min)', desc: '5–6 sets × 10s @ +kg (3 min full rest). PIP-gated: open-hand or rounded half-crimp only if 0/10 pain.', done: false },
-          { title: '3. Weighted Pull-Ups (15 min)', desc: '3×4–5 reps @ +kg (3 min rest).', done: false },
-          { title: '4. Sub-Max Wall / Core (15 min)', desc: 'Easy Blue/Red technique flow + Front-Lever / Hollow-Body.', done: false }
+          { title: '1. Thorough Warm-Up (15–20 min)', desc: 'Mobility, bands, progressive warm-up hangs (BW -> sub-max), 4 Greens + 2 Blues.', done: false },
+          { title: '2. Max Hangs — 18–20 mm (20 min)', desc: '5–6 sets × 10s @ +kg (3:00 full rest). PIP-gated: open-hand or rounded half-crimp only if 0/10 pain.', done: false },
+          { title: '3. Weighted Pull-Ups (15 min)', desc: '3×4–5 reps @ +kg (3:00 full rest).', done: false },
+          { title: '4. Sub-Max Wall / Core (15 min)', desc: '4–6 smooth Blue/Red technique boulders (2–3 min rest, RPE ≤ 6.5) + Front-Lever / Hollow-Body.', done: false }
         ]
       },
       p3_emom: {
         focus: 'P3 Power — EMOM Boulder Circuits',
         guardrail: STAGE_B_GUARD,
         hangRest: 180, boulderRest: 240, venue: 'Indoor',
+        specs: {
+          boulders: 'EMOM: 4–6 Blue/Red (6B–6C+) × 3–4 sets (12–24 climbs) + opt. 1–2 Fun Projects (4 tries)',
+          rest: 'EMOM: 1 boulder/min (rest remainder of min); 3–5 min full rest between sets',
+          pace: 'RPE 7.5–8 • 65–75 min'
+        },
         steps: [
-          { title: '1. Warm-Up (15 min)', desc: 'Mobility, bands, Greens -> 2–3 Blues.', done: false },
-          { title: '2. Optional Fun Project (15 min fresh)', desc: '1–2 harder Red / Black (7A–7A+) boulders, max 4 tries before circuits.', done: false },
-          { title: '3. EMOM Anaerobic Circuits (30 min)', desc: 'Pick 4–6 Blue/Red boulders (6B–6C+). Climb 1 boulder at top of every minute. 3–4 sets, 3–5 min rest between sets.', done: false },
-          { title: '4. Cool-Down & Prehab (5 min)', desc: 'Easy Greens + extensor bands 2×20.', done: false }
+          { title: '1. Warm-Up (15 min)', desc: 'Mobility, bands, 4–5 Greens -> 2–3 Blues.', done: false },
+          { title: '2. Optional Fun Project (15 min fresh)', desc: '1–2 harder Red / Black (7A–7A+) boulders, max 4 tries with 4–5 min rest before circuits.', done: false },
+          { title: '3. EMOM Anaerobic Circuits (30 min)', desc: 'Pick 4–6 Blue/Red boulders (6B–6C+). Climb 1 boulder at top of every minute. 3–4 sets total, 3–5 min full rest between sets.', done: false },
+          { title: '4. Cool-Down & Prehab (5 min)', desc: '2–3 easy Greens + extensor bands 2×20.', done: false }
         ]
       },
       p3_4x4: {
         focus: 'P3 Power — 4×4s & Dynamic / Coordination',
         guardrail: STAGE_B_GUARD,
-        hangRest: 180, boulderRest: 240, venue: 'Indoor',
+        hangRest: 180, boulderRest: 270, venue: 'Indoor',
+        specs: {
+          boulders: 'Dynamic/Coord: 3–4 boulders (4–6 tries) • 4×4s: 4 boulders × 4 rounds (16 climbs)',
+          rest: '4×4s: minimal rest inside round; 4–5 min full rest between rounds',
+          pace: 'RPE 8 • 70–75 min'
+        },
         steps: [
-          { title: '1. Warm-Up (15 min)', desc: 'Mobility, bands, Greens -> Blues.', done: false },
-          { title: '2. Dynamic & Coordination (20 min)', desc: 'Volumes, dynos, roofs, modern comp movement on Red/Black.', done: false },
-          { title: '3. Blue / Easy-Red 4×4s (25 min)', desc: '4 boulders back-to-back × 4 sets, 4–5 min full rest between sets.', done: false },
+          { title: '1. Warm-Up (15 min)', desc: 'Mobility, bands, 4–5 Greens -> 2–3 Blues.', done: false },
+          { title: '2. Dynamic & Coordination (20 min)', desc: '3–4 boulders (volumes, dynos, roofs on Red/Black), 4–6 crisp tries with 3–4 min rest.', done: false },
+          { title: '3. Blue / Easy-Red 4×4s (25 min)', desc: '4 boulders back-to-back with minimal rest × 4 rounds, 4–5 min full rest between rounds.', done: false },
           { title: '4. Antagonist & Core (10 min)', desc: 'Push-ups 3×12 + Hollow-Body 3×25s.', done: false }
         ]
       },
       p3_maint: {
         focus: 'P3 Power — Finger Maint. (3×10s) + Fun Project',
         guardrail: STAGE_B_GUARD,
-        hangRest: 180, boulderRest: 240, venue: 'Indoor',
+        hangRest: 180, boulderRest: 270, venue: 'Indoor',
+        specs: {
+          boulders: 'Hangs: 3×10s • Fun Project: 1–2 (7A–7A+, 4–6 tries) • Volume: 4–6 Blues',
+          rest: 'Hangs: 3:00 • Project: 4–5 min per try • Blues: 2 min',
+          pace: 'RPE 7–7.5 • 65 min'
+        },
         steps: [
-          { title: '1. Warm-Up (15 min)', desc: 'Mobility, bands, progressive warm-up hangs, Greens & Blues.', done: false },
-          { title: '2. Finger Maintenance (12 min)', desc: '1×/wk 3×10s Max Hangs on 18–20 mm (3 min rest) to hold strength.', done: false },
-          { title: '3. Fun Project Window (25 min)', desc: '1–2 harder Red / Black (7A–7A+) boulders fresh, 4–5 min rest.', done: false },
-          { title: '4. Easy Volume & Prehab (15 min)', desc: 'Smooth Blues + scap pull-ups & extensors.', done: false }
+          { title: '1. Warm-Up (15 min)', desc: 'Mobility, bands, progressive warm-up hangs, 4 Greens & 2 Blues.', done: false },
+          { title: '2. Finger Maintenance (12 min)', desc: '1×/wk 3×10s Max Hangs on 18–20 mm (3:00 full rest) to hold strength.', done: false },
+          { title: '3. Fun Project Window (25 min)', desc: '1–2 harder Red / Black (7A–7A+) boulders fresh, max 4–6 tries with 4–5 min full rest.', done: false },
+          { title: '4. Easy Volume & Prehab (15 min)', desc: '4–6 smooth Blues (~2 min rest) + scap pull-ups & extensors.', done: false }
         ]
       },
       p4_aerobic: {
         focus: 'P4 Summer — 30-Move Circuits / Aerobic Power',
         guardrail: STAGE_B_GUARD,
         hangRest: 180, boulderRest: 180, venue: 'Indoor',
+        specs: {
+          boulders: '6–8 reps × ~30-move continuous circuits (OR 4×4 Blue-to-Red = 16 climbs)',
+          rest: 'Zero rest mid-circuit; 1–2× climb-time rest (~2–3 min) between reps',
+          pace: 'RPE 7 • 60–65 min'
+        },
         steps: [
-          { title: '1. Warm-Up (15 min)', desc: 'Mobility, bands, Greens -> Blues.', done: false },
-          { title: '2. Aerobic Power Circuits (35 min)', desc: '~30-move continuous sequences (zero rest inside circuit), 6–8 reps, rest 1–2× climb time — OR Blue-to-Red 4×4s.', done: false },
+          { title: '1. Warm-Up (15 min)', desc: 'Mobility, bands, 4–5 Greens -> 2 Blues.', done: false },
+          { title: '2. Aerobic Power Circuits (35 min)', desc: '~30-move continuous sequences (zero rest inside circuit), 6–8 reps, rest 1–2× climb time (~2–3 min) — OR Blue-to-Red 4×4s (4 rounds, 4–5 min rest).', done: false },
           { title: '3. Core & Antagonist (10 min)', desc: 'Front-Lever tuck 3×12s + Push-ups 3×12 + extensors.', done: false }
         ]
       },
       p4_maint: {
         focus: 'P4 Summer — Strength Maintenance (Hangs + Pulls)',
         guardrail: STAGE_B_GUARD,
-        hangRest: 180, boulderRest: 240, venue: 'Indoor',
+        hangRest: 180, boulderRest: 270, venue: 'Indoor',
+        specs: {
+          boulders: 'Hangs: 3–4×10s • Fun Project: 1–2 boulders (7A–7A+, 4–6 tries)',
+          rest: 'Hangs: 3:00 • Pulls: 3:00 • Boulders: 4–5 min per try',
+          pace: 'RPE 7.5 • 65 min'
+        },
         steps: [
-          { title: '1. Warm-Up (15 min)', desc: 'Mobility, bands, easy Greens & Blues.', done: false },
-          { title: '2. Maintenance Hangs (15 min)', desc: '18–20 mm Max Hangs 3–4×10s @ target load (3 min rest).', done: false },
-          { title: '3. Weighted Pull-Ups (15 min)', desc: '3×4–5 @ +kg (3 min rest).', done: false },
-          { title: '4. Fun Project / Quality Boulders (20 min)', desc: '4–6 crisp tries on 7A–7A+ open-hand or moderate rock-style problems.', done: false }
+          { title: '1. Warm-Up (15 min)', desc: 'Mobility, bands, 4 easy Greens & 2 Blues.', done: false },
+          { title: '2. Maintenance Hangs (15 min)', desc: '18–20 mm Max Hangs 3–4×10s @ target load (3:00 full rest).', done: false },
+          { title: '3. Weighted Pull-Ups (15 min)', desc: '3×4–5 @ +kg (3:00 full rest).', done: false },
+          { title: '4. Fun Project / Quality Boulders (20 min)', desc: '1–2 boulders (7A–7A+), 4–6 crisp tries with 4–5 min full rest.', done: false }
         ]
       },
       p5_peak: {
         focus: 'P5 Peak — Max Hangs (+14–16 kg) & 7B/7B+ Limit',
         guardrail: STAGE_B_GUARD,
         hangRest: 180, boulderRest: 270, venue: 'Indoor',
+        specs: {
+          boulders: 'Hangs: 5×10s (+14–16 kg) • Limit: 2–3 Black (7B/7B+), cap 6–8 tries total',
+          rest: 'Hangs: 3:00 full rest • Limit tries: 4–5 min full rest • Pulls: 3:00',
+          pace: 'RPE 8.5 • Peak quality • 75–85 min'
+        },
         steps: [
-          { title: '1. Full Neural Warm-Up (20 min)', desc: 'Mobility, bands, progressive hangs, Greens -> Blues -> 1 Red flash.', done: false },
-          { title: '2. Peak Max Hangs (18–20 mm)', desc: '5×10s targeting +14 to +16 kg (pain-free, 3 min full rest).', done: false },
-          { title: '3. Limit Bouldering (35 min)', desc: 'Black (7B/7B+) limit sends — 6–8 max-quality attempts, 4–5 min full rest.', done: false },
-          { title: '4. Strength Maint. (10 min)', desc: '2–3×3–4 heavy Weighted Pull-Ups + crisp core primer.', done: false }
+          { title: '1. Full Neural Warm-Up (20 min)', desc: 'Mobility, bands, progressive hangs, 4 Greens -> 2 Blues -> 1 Red flash.', done: false },
+          { title: '2. Peak Max Hangs (18–20 mm)', desc: '5×10s targeting +14 to +16 kg (pain-free, 3:00 full rest).', done: false },
+          { title: '3. Limit Bouldering (35 min)', desc: '2–3 Black (7B/7B+) limit boulders — strict cap 6–8 max-quality attempts, 4–5 min full rest between tries.', done: false },
+          { title: '4. Strength Maint. (10 min)', desc: '2–3×3–4 heavy Weighted Pull-Ups (3:00 rest) + crisp core primer.', done: false }
         ]
       },
       p5_comp4x4: {
         focus: 'P5 Peak — 4 min ON / 4 min OFF Comp Power',
         guardrail: STAGE_B_GUARD,
         hangRest: 180, boulderRest: 240, venue: 'Indoor',
+        specs: {
+          boulders: '3–4 Comp Rounds (1 boulder/round, 6C+–7A+) + 3–4 unseen Flash drills',
+          rest: '4:00 ON / 4:00 OFF per comp round • 3–4 min between Flash tries',
+          pace: 'Comp Intensity (RPE 8–8.5) • 65–70 min'
+        },
         steps: [
           { title: '1. Comp Warm-Up (15–20 min)', desc: 'Mobility, bands, 4–5 progressive boulders up to 6C flash.', done: false },
-          { title: '2. 4 min ON / 4 min OFF Rounds (30 min)', desc: '3–4 rounds mimicking Regional 5-attempt / 4-min format on Red to accessible Black (6C+–7A+).', done: false },
-          { title: '3. Flash Quality Drills (15 min)', desc: '3–4 unseen Red/Black boulders — full route-reading, 1 flash try each.', done: false }
+          { title: '2. 4 min ON / 4 min OFF Rounds (30 min)', desc: '3–4 rounds mimicking Regional 5-attempt / 4-min format on Red to accessible Black (6C+–7A+). Strict 4:00 rest between rounds.', done: false },
+          { title: '3. Flash Quality Drills (15 min)', desc: '3–4 unseen Red/Black boulders — full route-reading, 1 flash try each, 3–4 min rest.', done: false }
         ]
       },
       p6_sim: {
         focus: 'P6 Comp — 8-Boulder / Scramble Comp Sim',
         guardrail: TAPER_GUARD,
         hangRest: 180, boulderRest: 240, venue: 'Indoor',
+        specs: {
+          boulders: 'Regional Sim: 8 boulders (max 5 tries each) OR Scramble: 10–15 boulders in 90 min',
+          rest: 'Regional: 4:00 ON / 4:00 OFF • Scramble: 3-try walk-away, 3–5 min rest',
+          pace: 'Comp Simulation (RPE 8–9) • 60–90 min'
+        },
         steps: [
-          { title: '1. Comp-Day Warm-Up (15–20 min)', desc: 'H-tape PIPs, mobility, bands, 5–6 progressive flashes (5A -> 6C). No heavy hangboard within 3 wks of comp.', done: false },
-          { title: '2. Dress-Rehearsal Simulation (60–90 min)', desc: 'Regional 8-boulder / 5-attempt format OR 90-min Scramble. Enforce 3-try walk-away rule on non-scoring boulders.', done: false },
-          { title: '3. Post-Sim Decompression', desc: 'Log Tops, Zones, Attempts, RPE, and PIP feel. No extra junk volume.', done: false }
+          { title: '1. Comp-Day Warm-Up (15–20 min)', desc: 'H-tape PIPs, mobility, bands, 5–6 progressive flashes (5A -> 6C). Zero heavy hangboard within 3 wks of comp.', done: false },
+          { title: '2. Dress-Rehearsal Simulation (60–90 min)', desc: 'Regional 8-boulder / 5-attempt format (4m ON / 4m OFF) OR 90-min Scramble. Enforce 3-try walk-away rule on non-scoring boulders.', done: false },
+          { title: '3. Post-Sim Decompression', desc: 'Log Tops, Zones, Attempts, RPE, and PIP feel. Zero extra junk volume.', done: false }
         ]
       },
       p6_taper: {
         focus: 'P6 Taper — Crisp Flash & Activation',
         guardrail: TAPER_GUARD,
-        hangRest: 180, boulderRest: 240, venue: 'Indoor',
+        hangRest: 180, boulderRest: 270, venue: 'Indoor',
+        specs: {
+          boulders: 'Volume cut 40–60%: 3–4 crisp Flash tries only (6B+–7A)',
+          rest: '4–5 min full rest between every boulder',
+          pace: 'Snappy / Fresh (RPE 6–7) • 40–45 min cap'
+        },
         steps: [
-          { title: '1. Crisp Warm-Up (15 min)', desc: 'H-tape PIPs, mobility, easy Greens & Blues.', done: false },
-          { title: '2. Low-Volume Flash Sharpening (25–30 min)', desc: 'Cut volume 40–60%. 3–4 high-quality flash tries (6B+–7A). Stop immediately while feeling snappy!', done: false },
+          { title: '1. Crisp Warm-Up (15 min)', desc: 'H-tape PIPs, mobility, 3–4 easy Greens & 2 Blues.', done: false },
+          { title: '2. Low-Volume Flash Sharpening (25 min)', desc: 'Cut volume 40–60%. 3–4 high-quality flash tries (6B+–7A) with 4–5 min full rest. Stop immediately while feeling snappy!', done: false },
           { title: '3. Taper Cutoff Check', desc: 'Zero fingerboard. Stop off-wall core 4+ days before comp. Prioritize sleep, carbs & skin.', done: false }
         ]
       },
       rock: {
         focus: 'Real Rock Weekend Swap (Outdoor)',
         guardrail: '<strong>Real Rock Swap Rule:</strong> Replaces Sat/Sun gym session (never stack). Cut Friday load by 50% if projecting Saturday. Take Monday as rest/mobility. Avoid micro-crimps within 3 wks of comp.',
-        hangRest: 180, boulderRest: 240, venue: 'Outdoor (Real Rock)',
+        hangRest: 180, boulderRest: 270, venue: 'Outdoor (Real Rock)',
+        specs: {
+          boulders: 'P1: Open-hand mileage • P2/P5: 1–2 projects (cap 8–10 tries) • P6: Sub-max only',
+          rest: 'Projects: 4–5 min full rest per try • Mileage: 2–3 min between problems',
+          pace: 'Phase-aligned RPE • Replaces gym day'
+        },
         steps: [
           { title: '1. Approach & Warm-Up (20 min)', desc: 'H-tape PIPs, mobility + band extensors, 4–5 easy warm-up lines/boulders.', done: false },
-          { title: '2. Phase-Aligned Outdoor Climbing', desc: 'P1: Open-hand mileage/footwork. P2/P5: 1–2 projects (max 8–10 tries, 4–5 min rest). P6: Sub-max RPE ≤ 6.', done: false },
+          { title: '2. Phase-Aligned Outdoor Climbing', desc: 'P1: Open-hand mileage/footwork (2–3 min rest). P2/P5: 1–2 projects (max 8–10 tries, 4–5 min rest). P6: Sub-max RPE ≤ 6.', done: false },
           { title: '3. Post-Rock Recovery', desc: 'Log attempts, RPE & next-morning PIP. Keep 48h+ before next fingerboard day.', done: false }
         ]
       },
@@ -965,6 +1080,11 @@
         focus: 'Active Recovery / Off-Wall Touchpoint',
         guardrail: REC_GUARD,
         hangRest: 180, boulderRest: 120, venue: 'Off-Wall / Active Recovery',
+        specs: {
+          boulders: '0 boulders (zero finger flexion load)',
+          rest: '1–2 min between light band / core sets',
+          pace: 'RPE ≤ 4 • 20–45 min total'
+        },
         steps: [
           { title: '1. Easy Cardio (20–30 min)', desc: 'Brisk walk or light e-MTB spin (zero grip tension) to drive synovial fluid & blood flow.', done: false },
           { title: '2. Joint Mobility (15 min)', desc: 'Shoulder, thoracic spine, hip & hamstring mobility flow.', done: false },
@@ -976,9 +1096,14 @@
         focus: 'Deload Week Session (~50% Volume)',
         guardrail: '<strong>Deload Rule:</strong> Cut total volume by ~50%, skip limit projecting, keep RPE ≤ 6 so tendons, PIP capsules, and CNS clear fatigue completely.',
         hangRest: 180, boulderRest: 180, venue: 'Indoor',
+        specs: {
+          boulders: '~4–6 smooth Blues / easy Reds (~50% normal volume, zero limit tries)',
+          rest: '2–3 min easy rest between boulders',
+          pace: 'RPE ≤ 6 • 45–50 min cap'
+        },
         steps: [
-          { title: '1. Warm-Up (15 min)', desc: 'H-tape PIPs, mobility, extensors 2×15, easy Greens.', done: false },
-          { title: '2. Half-Volume Main Block (25–30 min)', desc: '50% normal sets/reps on Blues/easy Reds, smooth movement, zero limit attempts.', done: false },
+          { title: '1. Warm-Up (15 min)', desc: 'H-tape PIPs, mobility, extensors 2×15, 4 easy Greens.', done: false },
+          { title: '2. Half-Volume Main Block (25–30 min)', desc: '~4–6 smooth Blues/easy Reds (~50% normal volume, 2–3 min rest), zero limit attempts.', done: false },
           { title: '3. Light Prehab (5–10 min)', desc: 'Scap pull-ups 2×12 + extensor bands 2×20. Leave the gym feeling fresher than you arrived.', done: false }
         ]
       }
@@ -1013,7 +1138,7 @@
     let warmupInterval = null;
     let restTargetMode = 'hang'; // 'hang' | 'boulder'
     let hangRestSec = 180;     // Default 3:00 for density/max hangs
-    let boulderRestSec = 120;  // Default 2:00 for boulders
+    let boulderRestSec = 150;  // Default 2:30 for P1 Base Blues
     let boulderRestInterval = null;
     let boulderRestRemaining = 0;
     let hangInterval = null;
@@ -1173,6 +1298,7 @@
       if (!preset) return;
       state.planPreset = key;
       state.planGuardrail = preset.guardrail || STAGE_A_GUARD;
+      state.planSpecs = preset.specs || null;
       state.planSteps = JSON.parse(JSON.stringify(preset.steps));
       document.getElementById('sessionFocus').value = preset.focus;
       if (preset.venue) document.getElementById('sessionVenue').value = preset.venue;
@@ -1360,6 +1486,14 @@
       unlockAudio();
       playClick();
       startBoulderRest(boulderRestSec);
+    }
+
+    function quickSetBoulderRest(sec) {
+      unlockAudio();
+      boulderRestSec = sec;
+      restTargetMode = 'boulder';
+      syncRestSettingUI();
+      toast('Boulder rest set to ' + fmt(sec));
     }
 
     function selectCircuit(c, btn) {
@@ -1754,6 +1888,27 @@ ${notes}`;
       wp.className = 'pill ' + (state.warmupDone ? 'done' : '');
 
       document.getElementById('planPreset').value = state.planPreset || 'density';
+      const activeSpecs = state.planSpecs || (PLAN_PRESETS[state.planPreset] && PLAN_PRESETS[state.planPreset].specs);
+      const specsEl = document.getElementById('planSpecsBox');
+      if (activeSpecs) {
+        specsEl.style.display = 'grid';
+        specsEl.innerHTML = `
+          <div class="spec-box full">
+            <div class="spec-k">Target Boulders / Volume</div>
+            <div class="spec-v">${activeSpecs.boulders}</div>
+          </div>
+          <div class="spec-box">
+            <div class="spec-k">Rest Between</div>
+            <div class="spec-v">${activeSpecs.rest}</div>
+          </div>
+          <div class="spec-box">
+            <div class="spec-k">Pace &amp; Cap</div>
+            <div class="spec-v">${activeSpecs.pace}</div>
+          </div>
+        `;
+      } else {
+        specsEl.style.display = 'none';
+      }
       document.getElementById('planGuardrail').innerHTML = state.planGuardrail || STAGE_A_GUARD;
       document.getElementById('planStepsList').innerHTML = state.planSteps.map((s, i) => `
         <div class="plan-step ${s.done ? 'checked' : ''}" onclick="togglePlanStep(${i})">
