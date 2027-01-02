@@ -50,7 +50,17 @@
       align-items: center;
       gap: 8px;
     }
-    .brand { font-weight: 800; font-size: 16px; letter-spacing: 0.3px; }
+    .brand { font-weight: 800; font-size: 16px; letter-spacing: 0.3px; display: flex; align-items: center; gap: 6px; }
+    .version-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--muted);
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      padding: 2px 6px;
+      border-radius: 999px;
+      letter-spacing: 0.2px;
+    }
     .session-timer {
       font-variant-numeric: tabular-nums;
       font-weight: 700;
@@ -453,7 +463,7 @@
 
   <header>
     <div class="top-row">
-      <div class="brand">LC-Coach ClimbLog</div>
+      <div class="brand">LC-Coach ClimbLog <span class="version-badge" id="appVersionBadge">v2.1.0</span></div>
       <div class="session-timer" id="sessionClock" title="Double-tap to reset to 00:00" style="cursor:pointer;user-select:none;-webkit-user-select:none;">00:00</div>
     </div>
     <div class="pill-row">
@@ -910,6 +920,7 @@
   </div>
 
   <script>
+    const APP_VERSION = 'v2.1.0';
     const STORAGE_KEY = 'lc_coach_climblog_state_v2';
     const PLAN_CACHE_KEY = 'lc_coach_plan_cache_v1';
     const PLAN_API_URL_KEY = 'lc_coach_plan_api_url_v1';
@@ -2302,7 +2313,7 @@
         ...state.strength.map(s => `- ${s.exercise}: ${s.volume} @ ${s.load}`)
       ].join('\n') || '- None';
 
-      return `LC-COACH CLIMBLOG SESSION REPORT
+      return `LC-COACH CLIMBLOG SESSION REPORT (${APP_VERSION})
 Date: ${state.date} | Venue: ${venue}
 Focus: ${focus}
 Duration: ${fmt(state.sessionSec)} | H-Tape Left PIPs: ${state.tapeOn ? 'YES' : 'NO'}
@@ -2557,6 +2568,7 @@ ${notes}`;
       }
     }
 
+    document.getElementById('appVersionBadge').textContent = APP_VERSION;
     syncTries();
     render();
     initLiveCoachPlan();
