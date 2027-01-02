@@ -65,12 +65,13 @@
 
 ## 3. Updating & Pushing Changes via Git
 
-Save updated files (`index.html`, `README.md`, `HOWTO.md`, `.gitignore`, `manifest.json`) into `I:\climblog-2027\` and run in PowerShell:
+Save updated files (`index.html`, `Code.gs`, `README.md`, `HOWTO.md`, `.gitignore`, `manifest.json`) into `I:\2_climblog-2027\` and run in PowerShell:
 
 ```powershell
-cd I:\climblog-2027
-git add index.html manifest.json README.md HOWTO.md .gitignore
-git commit -m "Add live Google Sheet daily plan sync and offline day cache"
+cd I:\2_climblog-2027
+git status
+git add index.html Code.gs manifest.json README.md HOWTO.md .gitignore
+git commit -m "Add live Google Sheet daily plan sync and Apps Script backup"
 git push
 ```
 

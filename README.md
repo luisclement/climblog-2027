@@ -42,7 +42,8 @@ A mobile-first, dark-mode climbing and bouldering session logger built for iPhon
 
 ```text
 climblog-2027/
-├── index.html      # Self-contained PWA (HTML, CSS, JS, Web Audio, Wake Lock)
+├── index.html      # Self-contained PWA (HTML, CSS, JS, Web Audio, Wake Lock, Sheet Sync)
+├── Code.gs         # Backup of ClimbLog_Plan_API Google Apps Script (reads Upcoming_Plan)
 ├── manifest.json   # PWA manifest for standalone iOS Home Screen launch
 ├── icon.png        # Custom LC-Coach ClimbLog app icon (180x180 & 512x512)
 ├── .gitignore      # Prevents accidentally committing exported *.csv logs
