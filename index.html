@@ -288,6 +288,85 @@
       margin-top: 2px;
       line-height: 1.35;
     }
+    .sync-box {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.12), rgba(34, 197, 94, 0.08));
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+    .sync-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .sync-meta {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+    .sync-meta strong { color: var(--text); }
+    .sync-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .day-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 9px;
+      padding-top: 9px;
+      border-top: 1px solid rgba(56, 189, 248, 0.22);
+    }
+    .day-nav-label {
+      text-align: center;
+      flex: 1;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.25;
+    }
+    .day-nav-sub {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--accent);
+      margin-top: 1px;
+    }
+    .coach-extra {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.42;
+    }
+    .coach-extra-row + .coach-extra-row {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+    .coach-extra strong {
+      color: var(--accent);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      display: block;
+      margin-bottom: 2px;
+    }
+    .api-settings-box {
+      margin-top: 9px;
+      padding-top: 9px;
+      border-top: 1px solid rgba(56, 189, 248, 0.22);
+      display: none;
+    }
+
     .guardrail-box {
       background: rgba(245, 158, 11, 0.12);
       border: 1px solid rgba(245, 158, 11, 0.45);
@@ -406,9 +485,41 @@
       <div class="card">
         <h2>
           <span>Today's Plan (2027)</span>
-          <button class="btn-sm" onclick="togglePlanEditor()">Edit / Paste</button>
+          <div style="display:flex;gap:6px;">
+            <button class="btn-sm" onclick="toggleApiSettings()" title="Google Sheet API URL">API</button>
+            <button class="btn-sm" onclick="togglePlanEditor()">Edit / Paste</button>
+          </div>
         </h2>
-        <label style="margin-top:0;">Select 2027 Macrocycle Session</label>
+
+        <div class="sync-box">
+          <div class="sync-top">
+            <div class="sync-meta" id="syncStatusText">
+              <strong>Live Google Sheet Coach</strong><br>Tap Sync Plan to pull your upcoming schedule.
+            </div>
+            <div class="sync-actions">
+              <button class="btn-sm primary" id="syncPlanBtn" onclick="syncCoachPlan(false)">Sync Plan</button>
+            </div>
+          </div>
+
+          <div class="day-nav" id="syncedDayNav" style="display:none;">
+            <button class="btn-sm" id="prevDayBtn" onclick="shiftSyncedDay(-1)">&#9664; Prev</button>
+            <div class="day-nav-label" id="syncedDayLabel" onclick="jumpToTodaySynced()" style="cursor:pointer;" title="Tap to jump back to today">
+              Today
+            </div>
+            <button class="btn-sm" id="nextDayBtn" onclick="shiftSyncedDay(1)">Next &#9654;</button>
+          </div>
+
+          <div class="api-settings-box" id="apiSettingsBox">
+            <label style="margin-top:0;">Apps Script Web App URL (<code>/exec</code>)</label>
+            <input type="url" id="planApiUrlInput" placeholder="https://script.google.com/macros/s/.../exec" style="font-size:12.5px;padding:8px;" />
+            <div class="grid-2">
+              <button class="btn btn-green" style="margin-top:8px;padding:9px;font-size:13px;" onclick="savePlanApiUrl()">Save &amp; Sync</button>
+              <button class="btn btn-outline" style="margin-top:8px;padding:9px;font-size:13px;" onclick="toggleApiSettings(false)">Close</button>
+            </div>
+          </div>
+        </div>
+
+        <label style="margin-top:0;">Select 2027 Macrocycle Session (or Live Sheet Sync)</label>
         <select id="planPreset" onchange="applyPlanPreset(this.value)">
           <optgroup label="Phase 0: Post-Comp Reset">
             <option value="p0_reset">P0 Reset — Active Recovery &amp; Easy ARC</option>
@@ -443,6 +554,7 @@
             <option value="rock">Real Rock Weekend Swap (Outdoor)</option>
             <option value="active_rec">Active Recovery / Off-Wall Touchpoint</option>
             <option value="deload">Deload Week Session (~50% Volume)</option>
+            <option value="synced">Live Sheet Sync (Upcoming_Plan)</option>
             <option value="custom">Custom / Pasted Plan</option>
           </optgroup>
         </select>
@@ -454,6 +566,7 @@
         </div>
 
         <div id="planStepsList"></div>
+        <div class="coach-extra" id="coachExtraBox" style="display:none;"></div>
 
         <div id="planEditorBox" style="display:none; margin-top:12px; border-top:1px solid var(--border); padding-top:10px;">
           <label>Customize Steps (one per line: <code>Step Title | Short description</code>)</label>
@@ -749,7 +862,7 @@
         <div class="grid-2">
           <div>
             <label>Session Type / Focus</label>
-            <input type="text" id="sessionFocus" value="P1 Base — Density Hangs & Technique" />
+            <input type="text" id="sessionFocus" value="P1 Base — Density Hangs & Technique" oninput="state.sessionFocus = this.value; localStorage.setItem(STORAGE_KEY, JSON.stringify(state));" />
           </div>
           <div>
             <label>Session RPE (1–10)</label>
@@ -763,7 +876,7 @@
           </div>
           <div>
             <label>Indoor / Outdoor</label>
-            <select id="sessionVenue">
+            <select id="sessionVenue" onchange="state.sessionVenue = this.value; localStorage.setItem(STORAGE_KEY, JSON.stringify(state));">
               <option>Indoor</option>
               <option>Outdoor (Real Rock)</option>
               <option>Off-Wall / Active Recovery</option>
@@ -798,6 +911,25 @@
 
   <script>
     const STORAGE_KEY = 'lc_coach_climblog_state_v2';
+    const PLAN_CACHE_KEY = 'lc_coach_plan_cache_v1';
+    const PLAN_API_URL_KEY = 'lc_coach_plan_api_url_v1';
+    const DEFAULT_PLAN_API_URL = 'https://script.google.com/macros/s/AKfycbxEJGgiDXQJDBQIyDFU4IYMzugIq_zdp_KgbdSfbOPuoeCFtwZ4r4V7RFywMzY1T2-NSQ/exec';
+
+    function localDateISO(d) {
+      const dt = d || new Date();
+      const y = dt.getFullYear();
+      const m = String(dt.getMonth() + 1).padStart(2, '0');
+      const day = String(dt.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
 
     const WARMUP_ITEMS = [
       { id: 'tape', title: 'H-Tape Left Middle & Ring PIPs', desc: 'Restrict flexion past 90° before touching any hold' },
@@ -1135,16 +1267,21 @@
     };
 
     const defaultState = () => ({
-      date: new Date().toISOString().slice(0, 10),
+      date: localDateISO(),
       tapeOn: false,
       warmupDone: false,
       warmupSec: 0,
       warmupChecks: {},
       strengthChecks: {},
       sessionSec: 0,
+      sessionFocus: 'P1 Base — Density Hangs & Technique',
+      sessionVenue: 'Indoor',
       planPreset: 'density',
       planGuardrail: STAGE_A_GUARD,
+      planSpecs: null,
       planSteps: JSON.parse(JSON.stringify(PLAN_PRESETS.density.steps)),
+      syncedDate: null,
+      syncedExtra: null,
       boulders: [],
       circuits: [],
       hangs: [],
@@ -1318,17 +1455,264 @@
       return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
     }
 
+    function getPlanApiUrl() {
+      const saved = (localStorage.getItem(PLAN_API_URL_KEY) || '').trim();
+      return saved || DEFAULT_PLAN_API_URL;
+    }
+
+    function getCachedPlanBundle() {
+      try {
+        return JSON.parse(localStorage.getItem(PLAN_CACHE_KEY) || 'null');
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function toggleApiSettings(forceOpen) {
+      const box = document.getElementById('apiSettingsBox');
+      const show = typeof forceOpen === 'boolean' ? forceOpen : box.style.display !== 'block';
+      box.style.display = show ? 'block' : 'none';
+      if (show) {
+        document.getElementById('planApiUrlInput').value = getPlanApiUrl();
+      }
+    }
+
+    function savePlanApiUrl() {
+      const raw = (document.getElementById('planApiUrlInput').value || '').trim();
+      const cleaned = raw.split('?')[0];
+      if (!cleaned || !cleaned.startsWith('http')) {
+        toast('Please enter a valid Apps Script /exec URL');
+        return;
+      }
+      localStorage.setItem(PLAN_API_URL_KEY, cleaned);
+      toggleApiSettings(false);
+      syncCoachPlan(false);
+    }
+
+    function parseSyncedSteps(dayObj) {
+      const steps = [];
+      if (dayObj.warmup && String(dayObj.warmup).trim()) {
+        steps.push({
+          title: 'Warm-Up',
+          desc: String(dayObj.warmup).trim(),
+          done: false
+        });
+      }
+      const rawMain = String(dayObj.mainBlocks || '').trim();
+      if (rawMain) {
+        const parts = rawMain.split(/(?:^|\s)(?=\d+\)\s)/).map(s => s.trim()).filter(Boolean);
+        parts.forEach((p, idx) => {
+          const colonMatch = p.match(/^(\d+\)\s*[^:]{2,60}):\s*(.*)$/);
+          if (colonMatch) {
+            steps.push({ title: colonMatch[1].trim(), desc: colonMatch[2].trim(), done: false });
+          } else {
+            const parenMatch = p.match(/^(\d+\)\s*[^()]{2,50}\([^)]+\))\.?\s*(.*)$/);
+            if (parenMatch) {
+              steps.push({ title: parenMatch[1].trim(), desc: parenMatch[2].trim(), done: false });
+            } else if (p.length <= 64) {
+              steps.push({ title: p, desc: '', done: false });
+            } else {
+              steps.push({ title: `Block ${idx + 1}`, desc: p, done: false });
+            }
+          }
+        });
+      }
+      return steps.length ? steps : [{ title: dayObj.title || 'Session', desc: rawMain, done: false }];
+    }
+
+    function inferSyncedRests(dayObj) {
+      const text = `${dayObj.sessionType || ''} ${dayObj.title || ''} ${dayObj.mainBlocks || ''}`.toLowerCase();
+      if (text.includes('active recovery')) return { hang: 180, boulder: 120, strength: 90, venue: 'Off-Wall / Active Recovery' };
+      if (text.includes('project') || text.includes('limit')) return { hang: 180, boulder: 270, strength: 120, venue: 'Indoor' };
+      if (text.includes('arc')) return { hang: 180, boulder: 300, strength: 120, venue: 'Indoor' };
+      if (text.includes('density') || text.includes('max hang')) return { hang: 180, boulder: 150, strength: 150, venue: 'Indoor' };
+      if (text.includes('deload')) return { hang: 180, boulder: 180, strength: 120, venue: 'Indoor' };
+      if (text.includes('real rock') || text.includes('outdoor')) return { hang: 180, boulder: 270, strength: 120, venue: 'Outdoor (Real Rock)' };
+      return { hang: 180, boulder: 180, strength: 120, venue: 'Indoor' };
+    }
+
+    function applySyncedDay(dayObj, preserveDoneIfSame) {
+      if (!dayObj) return;
+      const newSteps = parseSyncedSteps(dayObj);
+      if (preserveDoneIfSame && state.planPreset === 'synced' && state.syncedDate === dayObj.date && Array.isArray(state.planSteps)) {
+        newSteps.forEach((st, i) => {
+          if (state.planSteps[i] && state.planSteps[i].title === st.title) {
+            st.done = !!state.planSteps[i].done;
+          }
+        });
+      }
+
+      const rests = inferSyncedRests(dayObj);
+      const focusLabel = [dayObj.phase, dayObj.title].filter(Boolean).join(': ') || 'Synced Coach Session';
+
+      state.planPreset = 'synced';
+      state.syncedDate = dayObj.date || localDateISO();
+      state.sessionFocus = focusLabel;
+      state.sessionVenue = rests.venue;
+      state.planSpecs = {
+        boulders: `${escapeHtml(dayObj.phase || '')}${dayObj.sessionType ? ' • ' + escapeHtml(dayObj.sessionType) : ''} — ${escapeHtml(dayObj.title || '')}`,
+        rest: escapeHtml(dayObj.rpeTarget || 'Follow coach cap'),
+        pace: escapeHtml(dayObj.durationCap || 'See blocks'),
+        k1: 'Session Focus',
+        k2: 'RPE / Intensity Target',
+        k3: 'Duration Cap'
+      };
+      state.planGuardrail = `<strong>PIP Guardrails (${escapeHtml(dayObj.day || dayObj.date || 'Today')}):</strong> ${escapeHtml(dayObj.pipGuardrails || 'Follow Stage A open-hand rules. Bail if PIP > 1/10.')}`;
+      state.planSteps = newSteps;
+      state.syncedExtra = {
+        fuelingAndSwap: dayObj.fuelingAndSwap || '',
+        tomorrowPreview: dayObj.tomorrowPreview || ''
+      };
+
+      document.getElementById('sessionFocus').value = focusLabel;
+      document.getElementById('sessionVenue').value = rests.venue;
+      hangRestSec = rests.hang;
+      boulderRestSec = rests.boulder;
+      strengthRestSec = rests.strength;
+      save();
+    }
+
+    function pickBestSyncedDay(upcoming, desiredDate) {
+      if (!Array.isArray(upcoming) || !upcoming.length) return null;
+      const target = desiredDate || localDateISO();
+      return upcoming.find(d => d.date === target)
+        || upcoming.find(d => d.date >= target)
+        || upcoming[upcoming.length - 1];
+    }
+
+    function shiftSyncedDay(delta) {
+      const cache = getCachedPlanBundle();
+      if (!cache || !Array.isArray(cache.upcoming) || !cache.upcoming.length) return;
+      const currDate = state.syncedDate || localDateISO();
+      let idx = cache.upcoming.findIndex(d => d.date === currDate);
+      if (idx === -1) idx = 0;
+      const nextIdx = Math.max(0, Math.min(cache.upcoming.length - 1, idx + delta));
+      if (nextIdx === idx && state.planPreset === 'synced') return;
+      applySyncedDay(cache.upcoming[nextIdx], false);
+      toast(`Viewing ${cache.upcoming[nextIdx].day || cache.upcoming[nextIdx].date}`);
+    }
+
+    function jumpToTodaySynced() {
+      const cache = getCachedPlanBundle();
+      if (!cache || !Array.isArray(cache.upcoming) || !cache.upcoming.length) {
+        syncCoachPlan(false);
+        return;
+      }
+      const best = pickBestSyncedDay(cache.upcoming, localDateISO());
+      if (best) {
+        applySyncedDay(best, true);
+        toast(`Loaded ${best.day || best.date}`);
+      }
+    }
+
+    async function syncCoachPlan(silent) {
+      const btn = document.getElementById('syncPlanBtn');
+      const statusEl = document.getElementById('syncStatusText');
+      const baseUrl = getPlanApiUrl();
+      const sep = baseUrl.includes('?') ? '&' : '?';
+      const url = `${baseUrl}${sep}all=1`;
+
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Syncing...';
+      }
+      if (!silent && statusEl) {
+        statusEl.innerHTML = '<strong>Syncing from Google Sheet...</strong><br>Fetching Upcoming_Plan schedule.';
+      }
+
+      try {
+        const res = await fetch(url, { method: 'GET', redirect: 'follow' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const upcoming = Array.isArray(data.upcoming)
+          ? data.upcoming
+          : (data && data.date ? [data] : []);
+        if (!upcoming.length) throw new Error(data.error || 'Empty plan response');
+
+        const bundle = {
+          syncedAt: new Date().toISOString(),
+          upcoming: upcoming
+        };
+        localStorage.setItem(PLAN_CACHE_KEY, JSON.stringify(bundle));
+
+        const targetDate = (silent && state.planPreset === 'synced' && state.syncedDate)
+          ? state.syncedDate
+          : localDateISO();
+        const chosen = pickBestSyncedDay(upcoming, targetDate);
+        if (chosen && (!silent || state.planPreset === 'synced')) {
+          applySyncedDay(chosen, true);
+        } else {
+          render();
+        }
+        if (!silent) toast(`Synced ${upcoming.length} days from Sheet!`);
+      } catch (err) {
+        console.warn('Plan sync failed:', err);
+        renderSyncUI();
+        if (!silent) toast('Offline or sync failed — using cached plan');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Sync Plan';
+        }
+      }
+    }
+
+    function renderSyncUI() {
+      const cache = getCachedPlanBundle();
+      const statusEl = document.getElementById('syncStatusText');
+      const navEl = document.getElementById('syncedDayNav');
+      const labelEl = document.getElementById('syncedDayLabel');
+      const prevBtn = document.getElementById('prevDayBtn');
+      const nextBtn = document.getElementById('nextDayBtn');
+
+      if (!cache || !Array.isArray(cache.upcoming) || !cache.upcoming.length) {
+        statusEl.innerHTML = '<strong>Live Google Sheet Coach</strong><br>Tap <strong>Sync Plan</strong> to cache your upcoming schedule offline.';
+        navEl.style.display = 'none';
+        return;
+      }
+
+      const syncedTime = cache.syncedAt
+        ? new Date(cache.syncedAt).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+        : 'Cached';
+      const firstD = cache.upcoming[0].date;
+      const lastD = cache.upcoming[cache.upcoming.length - 1].date;
+      statusEl.innerHTML = `<strong>Sheet Cached (${cache.upcoming.length} days)</strong><br>${escapeHtml(firstD)} to ${escapeHtml(lastD)} • Synced ${escapeHtml(syncedTime)}`;
+
+      navEl.style.display = 'flex';
+      const todayStr = localDateISO();
+      const activeDate = (state.planPreset === 'synced' && state.syncedDate) ? state.syncedDate : todayStr;
+      let idx = cache.upcoming.findIndex(d => d.date === activeDate);
+      if (idx === -1) idx = cache.upcoming.findIndex(d => d.date >= activeDate);
+      if (idx === -1) idx = cache.upcoming.length - 1;
+
+      const cur = cache.upcoming[idx];
+      const isToday = cur.date === todayStr;
+      const badge = state.planPreset === 'synced'
+        ? (isToday ? 'TODAY (LIVE SHEET)' : `${cur.date} • TAP FOR TODAY`)
+        : 'TAP TO LOAD LIVE SHEET';
+      labelEl.innerHTML = `${escapeHtml(cur.day || cur.date)}<span class="day-nav-sub">${escapeHtml(badge)}</span>`;
+      prevBtn.disabled = idx <= 0;
+      nextBtn.disabled = idx >= cache.upcoming.length - 1;
+    }
+
     function applyPlanPreset(key) {
       if (key === 'custom') {
         togglePlanEditor(true);
         return;
       }
+      if (key === 'synced') {
+        jumpToTodaySynced();
+        return;
+      }
       const preset = PLAN_PRESETS[key];
       if (!preset) return;
       state.planPreset = key;
+      state.syncedExtra = null;
       state.planGuardrail = preset.guardrail || STAGE_A_GUARD;
       state.planSpecs = preset.specs || null;
       state.planSteps = JSON.parse(JSON.stringify(preset.steps));
+      state.sessionFocus = preset.focus;
+      if (preset.venue) state.sessionVenue = preset.venue;
       document.getElementById('sessionFocus').value = preset.focus;
       if (preset.venue) document.getElementById('sessionVenue').value = preset.venue;
       if (typeof preset.hangRest === 'number') hangRestSec = preset.hangRest;
@@ -2004,21 +2388,25 @@ ${notes}`;
       wp.className = 'pill ' + (state.warmupDone ? 'done' : '');
 
       document.getElementById('planPreset').value = state.planPreset || 'density';
+      if (state.sessionFocus) document.getElementById('sessionFocus').value = state.sessionFocus;
+      if (state.sessionVenue) document.getElementById('sessionVenue').value = state.sessionVenue;
+      renderSyncUI();
+
       const activeSpecs = state.planSpecs || (PLAN_PRESETS[state.planPreset] && PLAN_PRESETS[state.planPreset].specs);
       const specsEl = document.getElementById('planSpecsBox');
       if (activeSpecs) {
         specsEl.style.display = 'grid';
         specsEl.innerHTML = `
           <div class="spec-box full">
-            <div class="spec-k">Target Boulders / Volume</div>
+            <div class="spec-k">${activeSpecs.k1 || 'Target Boulders / Volume'}</div>
             <div class="spec-v">${activeSpecs.boulders}</div>
           </div>
           <div class="spec-box">
-            <div class="spec-k">Rest Between</div>
+            <div class="spec-k">${activeSpecs.k2 || 'Rest Between'}</div>
             <div class="spec-v">${activeSpecs.rest}</div>
           </div>
           <div class="spec-box">
-            <div class="spec-k">Pace &amp; Cap</div>
+            <div class="spec-k">${activeSpecs.k3 || 'Pace &amp; Cap'}</div>
             <div class="spec-v">${activeSpecs.pace}</div>
           </div>
         `;
@@ -2026,6 +2414,22 @@ ${notes}`;
         specsEl.style.display = 'none';
       }
       document.getElementById('planGuardrail').innerHTML = state.planGuardrail || STAGE_A_GUARD;
+
+      const extraEl = document.getElementById('coachExtraBox');
+      if (state.planPreset === 'synced' && state.syncedExtra && (state.syncedExtra.fuelingAndSwap || state.syncedExtra.tomorrowPreview)) {
+        extraEl.style.display = 'block';
+        const parts = [];
+        if (state.syncedExtra.fuelingAndSwap) {
+          parts.push(`<div class="coach-extra-row"><strong>Fueling &amp; Real Rock Swap</strong>${escapeHtml(state.syncedExtra.fuelingAndSwap)}</div>`);
+        }
+        if (state.syncedExtra.tomorrowPreview) {
+          parts.push(`<div class="coach-extra-row"><strong>Tomorrow Preview</strong>${escapeHtml(state.syncedExtra.tomorrowPreview)}</div>`);
+        }
+        extraEl.innerHTML = parts.join('');
+      } else {
+        extraEl.style.display = 'none';
+      }
+
       document.getElementById('planStepsList').innerHTML = state.planSteps.map((s, i) => `
         <div class="plan-step ${s.done ? 'checked' : ''}" onclick="togglePlanStep(${i})">
           <div class="plan-check">${s.done ? '✓' : ''}</div>
@@ -2136,8 +2540,26 @@ ${notes}`;
       });
     })();
 
+    function initLiveCoachPlan() {
+      const todayStr = localDateISO();
+      const cache = getCachedPlanBundle();
+      if (cache && Array.isArray(cache.upcoming) && cache.upcoming.length) {
+        const hasActivity = state.boulders.length || state.hangs.length || state.circuits.length || state.strength.length;
+        if (!hasActivity && (state.planPreset === 'synced' || !loaded)) {
+          const todayObj = pickBestSyncedDay(cache.upcoming, todayStr);
+          if (todayObj && state.syncedDate !== todayObj.date) {
+            applySyncedDay(todayObj, true);
+          }
+        }
+        if (navigator.onLine) syncCoachPlan(true);
+      } else if (navigator.onLine && !loaded) {
+        syncCoachPlan(true);
+      }
+    }
+
     syncTries();
     render();
+    initLiveCoachPlan();
   </script>
 </body>
 </html>
