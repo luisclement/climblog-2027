@@ -16,8 +16,11 @@
 
 ### Step 1: Load Today's Plan (`Plan` Tab)
 
-1. Pick today's session from the **Select 2027 Macrocycle Session** dropdown (Phases 0–6, Real Rock Swap, Active Recovery, or Deload), or tap **Edit / Paste** for a custom brief.
-2. Review the **Session Quick-Specs** banner (*Target Boulders / Volume*, *Rest Between*, and *Pace & Cap*) and the phase guardrail banner.
+1. Tap **Sync Plan** at the top of the **Plan** tab to fetch your upcoming schedule directly from the `Upcoming_Plan` tab in `Climbing_Training_Log_2027` via Google Apps Script (`ClimbLog_Plan_API`).
+   * **Offline-ready:** One tap caches all upcoming days (up to 16 days) in `localStorage` and automatically opens to today's local date even with zero signal at the gym.
+   * **Day Switcher:** Use **◀ Prev** and **Next ▶** to preview upcoming sessions or shift a weekend session, and tap the date label anytime to jump back to **Today**.
+   * **Manual fallback:** You can still pick any 2027 Macrocycle preset from the dropdown or tap **Edit / Paste** for a custom brief, and tap **API** if you ever redeploy a new Apps Script `/exec` URL.
+2. Review the **Session Quick-Specs** banner (*Session Focus*, *RPE / Intensity Target*, and *Duration Cap*), the **PIP Guardrails** banner, checkable workout blocks, and the **Fueling, Real Rock Swap & Tomorrow** box at the bottom.
 3. Verify the auto-loaded Hang/Boulder/Strength rest intervals in the top bar.
    * *Reset Tip:* If you were testing or demoing the app, **double-tap the `00:00` timer** in the top right to reset overall training time to `00:00`.
 
@@ -67,7 +70,7 @@ Save updated files (`index.html`, `README.md`, `HOWTO.md`, `.gitignore`, `manife
 ```powershell
 cd I:\climblog-2027
 git add index.html manifest.json README.md HOWTO.md .gitignore
-git commit -m "Add Strength Rest Timer and sync LC-Coach ClimbLog docs"
+git commit -m "Add live Google Sheet daily plan sync and offline day cache"
 git push
 ```
 

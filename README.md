@@ -4,6 +4,10 @@ A mobile-first, dark-mode climbing and bouldering session logger built for iPhon
 
 ## Features
 
+- **Live Google Sheet Daily Coach Sync (`Plan` Tab):**
+  - One-tap **Sync Plan** fetches `?all=1` from the `ClimbLog_Plan_API` Google Apps Script bound to `Climbing_Training_Log_2027` (`Upcoming_Plan` tab) and caches all upcoming days locally in `localStorage` (`lc_coach_plan_cache_v1`) for full offline gym use.
+  - Automatically loads today's local-date session on launch, populates checkable warm-up & main workout blocks, highlights **Stage A/B PIP Guardrails**, shows **Fueling / Real Rock Swap** and **Tomorrow Preview**, and sets session focus, venue, and Hang/Boulder/Strength rest intervals automatically.
+  - Includes a **◀ Prev / Today / Next ▶** day switcher for browsing cached days and an inline **API** button to update the `/exec` URL directly on iPhone without editing code.
 - **Full 2027 Macrocycle Plan (`Plan` Tab):**
   - Presets covering **Phase 0 (Reset)**, **Phase 1 (Base: Mon ARC, Wed Density Hangs & Technique, Sat Fun Project Window + Base Volume)**, **Phase 2 (Max Strength: Limit Bouldering, 10s Max Hangs)**, **Phase 3 (Power: EMOMs, 4×4s, Finger Maintenance)**, **Phase 4 (Summer Hybrid: 30-Move Circuits, Strength Maintenance)**, **Phase 5 (Pre-Comp Peak: +14–16 kg Hangs, 7B/7B+ Limit, 4m ON/4m OFF)**, **Phase 6 (8-Boulder/Scramble Comp Sim & Taper)**, plus **Real Rock Weekend Swap**, **Active Recovery / Off-Wall Touchpoint**, **Deload (~50% Volume)**, and **Edit / Paste** custom plans.
   - **Session Quick-Specs Banner:** Displays a 3-box summary for every preset showing **Target Boulders / Volume**, **Rest Between**, and **Pace & Cap**.
@@ -49,5 +53,5 @@ climblog-2027/
 ## Privacy & Data Architecture
 
 - **Zero backend / zero tracking:** GitHub Pages only serves the static app files.
-- **Local-only logs:** Active session data stays strictly in your iPhone's `localStorage` (`lc_coach_climblog_state_v2`).
-- **Master log:** Permanent history lives in your private Google Drive (`Climbing_Training_Log_2027`). Exported `.csv` files are ignored by `.gitignore` so they are never pushed to GitHub.
+- **Local-only logs:** Active session data (`lc_coach_climblog_state_v2`) and cached upcoming plans (`lc_coach_plan_cache_v1`) stay strictly in your iPhone's `localStorage`.
+- **Master log & live plan feed:** Permanent history and the `Upcoming_Plan` daily schedule live in your private Google Drive (`Climbing_Training_Log_2027`), read via your private Google Apps Script Web App (`ClimbLog_Plan_API`). Exported `.csv` files are ignored by `.gitignore` so they are never pushed to GitHub.

@@ -2030,8 +2030,8 @@ ${notes}`;
         <div class="plan-step ${s.done ? 'checked' : ''}" onclick="togglePlanStep(${i})">
           <div class="plan-check">${s.done ? '✓' : ''}</div>
           <div>
-            <div class="plan-title">${s.title}</div>
-            ${s.desc ? `<div class="plan-desc">${s.desc}</div>` : ''}
+            <div class="plan-title">${escapeHtml(s.title)}</div>
+            ${s.desc ? `<div class="plan-desc">${escapeHtml(s.desc)}</div>` : ''}
           </div>
         </div>
       `).join('');
